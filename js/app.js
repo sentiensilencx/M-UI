@@ -16,7 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
           nameInput = get('user-name'),
           greetingName = get('greeting-name'),
           modelName = get('model-name'),
-          chatList = get('chat-list');
+          chatList = get('chat-list'),
+          chatTitle = get('chat-title');
 
     const CHATS_KEY = 'm-ui-chats';
 
@@ -51,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sidebar = d.querySelector('.sidebar');
     function toggleSidebar() { sidebar.classList.toggle('hidden'); }
     get('sidebar-toggle-btn').addEventListener('click', toggleSidebar);
+    get('topbar-toggle-btn').addEventListener('click', toggleSidebar);
     d.addEventListener('keydown', e => {
         if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
             e.preventDefault();
@@ -125,20 +127,42 @@ document.addEventListener('DOMContentLoaded', () => {
         if (g) { g.style.display = ''; }
     }
 
-    function appendMsg(role, text) {
+    function appendMsg(role, text, reasoning) {
         const g = d.querySelector('.greeting');
         if (g && g.style.display !== 'none') { g.style.display = 'none'; }
 
         const div = d.createElement('div'), c = d.createElement('div');
         div.className = `message ${role}-message`; c.className = 'message-content';
         
-        if (role === 'ai' && typeof marked !== 'undefined') {
-            c.innerHTML = marked.parse(text);
-            if (typeof hljs !== 'undefined') c.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+        if (role === 'ai') {
+            if (reasoning) {
+                const wrap = d.createElement('div'); wrap.className = 'thinking-block';
+                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.textContent = 'Thinking';
+                const trace = d.createElement('div'); trace.className = 'thinking-trace'; trace.hidden = true; trace.textContent = reasoning;
+                head.addEventListener('click', () => { trace.hidden = !trace.hidden; });
+                wrap.appendChild(head); wrap.appendChild(trace);
+                c.appendChild(wrap);
+            }
+            const body = d.createElement('div');
+            if (typeof marked !== 'undefined') {
+                body.innerHTML = marked.parse(text);
+                if (typeof hljs !== 'undefined') body.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+            } else body.textContent = text;
+            c.appendChild(body);
         } else c.textContent = text;
         
         div.appendChild(c); messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
         return c;
+    }
+
+    function showThinking() {
+        const g = d.querySelector('.greeting');
+        if (g && g.style.display !== 'none') { g.style.display = 'none'; }
+        const div = d.createElement('div'), c = d.createElement('div');
+        div.className = 'message ai-message'; c.className = 'thinking-indicator';
+        c.textContent = 'Thinking';
+        div.appendChild(c); messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
+        return div;
     }
 
     // 5. CHAT PERSISTENCE (localStorage, JSON only — nothing leaves the browser)
@@ -165,6 +189,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderChatList() {
         chatList.innerHTML = '';
+        const cur = currentId === null ? null : loadChats().find(c => c.id === currentId);
+        chatTitle.textContent = cur ? cur.title : 'New chat';
         loadChats().forEach(c => {
             const item = d.createElement('span');
             item.className = 'chat-item' + (c.id === currentId ? ' active' : '');
@@ -178,10 +204,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const chat = loadChats().find(c => c.id === id);
         if (!chat) return;
         currentId = id;
-        currentMsgs = chat.messages.map(m => ({ role: m.role, content: m.content }));
+        currentMsgs = chat.messages.map(m => ({ role: m.role, content: m.content, reasoning: m.reasoning }));
         messagesArea.querySelectorAll('.message').forEach(m => m.remove());
         showGreeting();
-        currentMsgs.forEach(m => appendMsg(m.role, m.content));
+        currentMsgs.forEach(m => appendMsg(m.role, m.content, m.reasoning));
         renderChatList();
     }
 
@@ -202,8 +228,13 @@ document.addEventListener('DOMContentLoaded', () => {
         appendMsg('user', txt);
         currentMsgs.push({ role: 'user', content: txt });
         saveCurrent();
-        const ui = appendMsg('ai', 'Thinking...');
-        if (!sUrl || !sKey) return ui.textContent = "Error: Missing API Context. Please add your API key in Settings.";
+        const ui = showThinking();
+        if (!sUrl || !sKey) {
+            ui.remove();
+            const c = appendMsg('ai', "Error: Missing API Context. Please add your API key in Settings.");
+            c.style.color = '#ff6b6b';
+            return;
+        }
 
         let fUrl = `${sUrl.trim().replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}/chat/completions`;
 
@@ -211,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(fUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sKey}` },
-                body: JSON.stringify({ model: sModel, messages: [{ role: 'user', content: p }] })
+                body: JSON.stringify({ model: sModel, messages: [{ role: 'system', content: 'Answer at length. Give detailed, thorough, multi-paragraph responses.' }, { role: 'user', content: p }] })
             });
 
             if (!res.ok) {
@@ -222,14 +253,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (res.status === 429) err = "HTTP 429: Rate limit exceeded.";
                 throw new Error(err);
             }
-            ui.parentElement.remove(); 
-            const reply = (await res.json()).choices[0].message.content;
-            appendMsg('ai', reply);
-            currentMsgs.push({ role: 'ai', content: reply });
+            ui.remove();
+            const msg = (await res.json()).choices[0].message;
+            const reply = msg.content;
+            const reasoning = msg.reasoning_content || msg.reasoning || null;
+            appendMsg('ai', reply, reasoning);
+            currentMsgs.push({ role: 'ai', content: reply, reasoning: reasoning });
             saveCurrent();
         } catch (e) { 
-            ui.textContent = e.message; 
-            ui.style.color = '#ff6b6b'; 
+            ui.remove();
+            const c = appendMsg('ai', e.message);
+            c.style.color = '#ff6b6b';
         }
     }
 });
