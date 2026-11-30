@@ -44,6 +44,7 @@ select {
     flex-direction: column;
     padding: 5px 10px 11px 10px;
     overflow: hidden;
+    transition: margin-left 0.25s ease;
 }
 
 .brand {
@@ -61,7 +62,7 @@ select {
 }
 
 .sidebar.hidden {
-    display: none;
+    margin-left: -290px;
 }
 
 .new-btn {
@@ -288,6 +289,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .ai-message .message-content {
     background-color: transparent;
     font-family: 'Fenix', serif;
+    font-size: 17px;
 }
 
 .user-message .message-content {
@@ -471,6 +473,24 @@ textarea {
 @keyframes dialog-in {
     from { opacity: 0; transform: translateY(6px) scale(0.98); }
     to { opacity: 1; transform: none; }
+}
+
+.modal-overlay.closing {
+    animation: overlay-fade-out 0.18s ease forwards;
+}
+
+.settings-dialog.closing {
+    animation: dialog-out 0.2s ease forwards;
+}
+
+@keyframes overlay-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes dialog-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(6px) scale(0.98); }
 }
 
 .settings-top {
