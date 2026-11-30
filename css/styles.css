@@ -18,7 +18,7 @@
 }
 
 body {
-    font-family: 'Finlandica', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-ui, 'Finlandica', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
     display: flex;
     height: 100vh;
     background-color: var(--bg-main);
@@ -293,7 +293,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 
 .ai-message .message-content {
     background-color: transparent;
-    font-family: 'Ovo', serif;
+    font-family: var(--font-ai, 'Ovo', serif);
     font-size: 19px;
     width: 100%;
     max-width: none;
