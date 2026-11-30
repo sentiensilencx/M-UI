@@ -15,16 +15,23 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 body {
+    font-family: 'Finlandica', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     display: flex;
     height: 100vh;
     background-color: var(--bg-main);
     color: var(--text-primary);
     overflow: hidden;
     position: relative;
+}
+
+input,
+textarea,
+button,
+select {
+    font-family: inherit;
 }
 
 /* Sidebar */
@@ -270,17 +277,6 @@ body {
     border-color: var(--text-secondary);
 }
 
-/* Secondary controls stay out of the resting view, appear on hover/focus */
-.control-icon {
-    opacity: 0;
-    transition: opacity 0.15s ease;
-}
-
-.input-wrapper:hover .control-icon,
-.input-wrapper:focus-within .control-icon {
-    opacity: 1;
-}
-
 .hidden-file-input {
     position: absolute;
     width: 0.1px;
@@ -325,11 +321,9 @@ textarea {
 }
 
 .attachment-btn {
-    width: 34px;
-    height: 34px;
-    border: 1px solid var(--text-secondary);
-    border-radius: 50%;
-    padding: 0;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
     flex-shrink: 0;
 }
 
@@ -375,36 +369,135 @@ textarea {
     font-size: 14px;
 }
 
-/* Modal Styling */
-.modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.85);
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
+/* Settings Dialog */
+.settings-dialog {
+    width: 760px;
+    height: 540px;
+    max-width: 92%;
+    max-height: 85vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.modal {
-    background-color: var(--bg-modal);
-    padding: 30px;
-    border-radius: 12px;
-    width: 480px;
-    max-width: 90%;
+.settings-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#settings-search {
+    flex: 1;
+    background-color: var(--bg-input);
     border: 1px solid var(--border-color);
-    position: relative;
-    max-height: 90vh;
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text-primary);
+    outline: none;
+    font-size: 14px;
+}
+
+#settings-search:focus {
+    border-color: var(--text-secondary);
+}
+
+.settings-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.settings-nav {
+    width: 190px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border-color);
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     overflow-y: auto;
 }
 
-/* Improved Info Modal Presentation */
+.settings-cat {
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.settings-cat:hover {
+    background-color: var(--hover-color);
+    color: var(--text-primary);
+}
+
+.settings-cat.active {
+    background-color: #1e1e1d;
+    color: var(--text-primary);
+}
+
+.settings-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+
+.settings-pane h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+}
+
+.flush-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.flush-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.flush-btn:hover {
+    background-color: var(--hover-color);
+    color: var(--text-primary);
+}
+
+.settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.settings-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
 .info-section {
     margin-bottom: 15px;
 }
 
-.info-section h3 {
-    font-size: 15px;
+.info-section h4 {
+    font-size: 14px;
+    font-weight: 600;
     color: var(--text-primary);
     margin-bottom: 5px;
 }
@@ -415,19 +508,30 @@ textarea {
     line-height: 1.5;
 }
 
-.info-modal-content a {
+.info-section a {
     color: var(--accent-color);
     text-decoration: none;
 }
 
-.info-modal-content a:hover {
+.info-section a:hover {
+    text-decoration: underline;
+}
+
+.about-meta {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.about-meta a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.about-meta a:hover {
     text-decoration: underline;
 }
 
 .close-info-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
     background: transparent;
     border: none;
     color: var(--text-secondary);
@@ -495,20 +599,36 @@ textarea {
 }
 
 .save-btn {
-    width: 100%;
-    padding: 12px;
+    padding: 9px 22px;
     background-color: var(--text-primary);
     color: var(--bg-main);
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    font-weight: bold;
-    font-size: 16px;
-    margin-top: 10px;
+    font-weight: 600;
+    font-size: 14px;
 }
 
 .save-btn:hover {
     background-color: var(--text-secondary);
+}
+
+/* Modal Overlay */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.modal {
+    background-color: var(--bg-modal);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    position: relative;
 }
 
 /* Responsive Design */
@@ -524,5 +644,9 @@ textarea {
 
     .sidebar {
         width: 200px;
+    }
+
+    .settings-nav {
+        width: 130px;
     }
 }

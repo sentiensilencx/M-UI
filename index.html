@@ -6,7 +6,7 @@
     <title>API2CHAT - ZERO-KNOWLEDGE AND MAX COMPATIBLE LLM API CHAT</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Ovo&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Finlandica:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body> 
@@ -64,12 +64,6 @@
                 <textarea id="chat-input" placeholder="How can I help you today?" rows="1"></textarea>
                 
                 <div class="input-right">
-                    <button class="icon-btn control-icon" id="info-btn" title="Information">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-                    </button>
-                    <button class="icon-btn control-icon" id="restart-btn" title="Restart Session">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                    </button>
                     <button class="model-btn" id="model-btn" title="Model settings">
                         <span id="model-name">Model</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -94,77 +88,84 @@
     </div>
 
     <div class="modal-overlay" id="settings-modal">
-        <div class="modal">
-            <button class="close-info-btn" id="close-settings-btn" title="Close">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
-            <h2>Settings</h2>
-            <p style="margin-bottom: 15px; color: var(--text-secondary); font-size: 14px;">Zero-knowledge: nothing is stored on any server.</p>
-            
-            <div class="form-group">
-                <label>Your name</label>
-                <input type="text" id="user-name" placeholder="Shown in the greeting" autocomplete="off">
+        <div class="modal settings-dialog">
+            <div class="settings-top">
+                <input type="text" id="settings-search" placeholder="Search" autocomplete="off">
+                <button class="close-info-btn" id="close-settings-btn" title="Close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
             </div>
-
-            <div class="form-group radio-group">
-            <label><input type="radio" name="api-provider" value="openai"> OpenAI (gpt-4o-mini)</label>
-            <label><input type="radio" name="api-provider" value="deepseek"> DeepSeek (DeepSeek 3.2)</label>
-            <label><input type="radio" name="api-provider" value="openrouter" checked> OpenRouter (openrouter/free)</label>
-            <label><input type="radio" name="api-provider" value="custom"> <b>Custom</b></label>
-        </div>
-
-            <div class="form-group" id="url-group" style="display: none;">
-                <label>API Base URL (e.g., https://api.mistral.ai/v1)</label>
-                <input type="text" id="api-url" value="https://openrouter.ai/api/v1">
+            <div class="settings-body">
+                <div class="settings-nav" id="settings-nav">
+                    <button class="settings-cat active" data-cat="general">General</button>
+                    <button class="settings-cat" data-cat="api">API</button>
+                    <button class="settings-cat" data-cat="about">About</button>
+                </div>
+                <div class="settings-content">
+                    <section class="settings-pane" data-pane="general">
+                        <h3>General</h3>
+                        <div class="form-group">
+                            <label>Your name</label>
+                            <input type="text" id="user-name" placeholder="Shown in the greeting" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Session</label>
+                            <button class="flush-btn" id="restart-btn" title="Wipe credentials, name, and saved chats">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                Flush session
+                            </button>
+                        </div>
+                    </section>
+                    <section class="settings-pane" data-pane="api" hidden>
+                        <h3>API</h3>
+                        <div class="form-group radio-group">
+                            <label><input type="radio" name="api-provider" value="openai"> OpenAI (gpt-4o-mini)</label>
+                            <label><input type="radio" name="api-provider" value="deepseek"> DeepSeek (DeepSeek 3.2)</label>
+                            <label><input type="radio" name="api-provider" value="openrouter" checked> OpenRouter (openrouter/free)</label>
+                            <label><input type="radio" name="api-provider" value="custom"> <b>Custom</b></label>
+                        </div>
+                        <div class="form-group" id="url-group" style="display: none;">
+                            <label>API Base URL (e.g., https://api.mistral.ai/v1)</label>
+                            <input type="text" id="api-url" value="https://openrouter.ai/api/v1">
+                        </div>
+                        <div class="form-group" id="model-group" style="display: none;">
+                            <label>Model (e.g., mistral-large-latest)</label>
+                            <input type="text" id="api-model" value="openrouter/free">
+                        </div>
+                        <div class="form-group">
+                            <label>API Key</label>
+                            <input type="password" id="api-key" placeholder="Enter your API Key..." autocomplete="off">
+                        </div>
+                    </section>
+                    <section class="settings-pane" data-pane="about" hidden>
+                        <h3>About</h3>
+                        <div class="info-section">
+                            <h4>Zero-Knowledge &amp; Secure</h4>
+                            <p>This is a purely client-side GUI. <strong>No data, API keys, or chat logs are sent to or stored on any server</strong>. Chats are kept only in your browser's local storage as JSON, and everything runs safely on your own machine.</p>
+                        </div>
+                        <div class="info-section">
+                            <h4>Maximum Compatibility</h4>
+                            <p>Host it absolutely anywhere! It's fully compatible with basic, low-tier hosting (like Namecheap, HostGator, Bluehost). It requires <strong>no PHP, Node.js, or backend architecture</strong> to run.</p>
+                        </div>
+                        <div class="info-section">
+                            <h4>Universal Access</h4>
+                            <p>Works natively on Windows, macOS, Linux, Android, and iOS. Just download the release from <a href="https://github.com/PacifAIst/API2CHAT" target="_blank">GitHub</a>, unzip the folder, and open <code>index.html</code> in any modern browser.</p>
+                        </div>
+                        <div class="info-section">
+                            <h4>Complete Wipe</h4>
+                            <p>Click <strong>Flush session</strong> in General at any time to instantly wipe your credentials, name, and all saved chats from memory and local storage, leaving zero trace.</p>
+                        </div>
+                        <p class="about-meta">
+                            <strong>Author:</strong> Dr. Manuel Herrador (<a href="mailto:mherrador@ujaen.es">mherrador@ujaen.es</a>)<br>
+                            <strong>License:</strong> Apache 2.0
+                        </p>
+                    </section>
+                </div>
             </div>
-
-            <div class="form-group" id="model-group" style="display: none;">
-                <label>Model (e.g., mistral-large-latest)</label>
-                <input type="text" id="api-model" value="openrouter/free">
+            <div class="settings-footer">
+                <span class="settings-hint">Zero-knowledge: nothing is stored on any server.</span>
+                <button class="save-btn" id="start-session-btn">Save</button>
             </div>
-
-            <div class="form-group">
-                <label>API Key</label>
-                <input type="password" id="api-key" placeholder="Enter your API Key..." autocomplete="off">
-            </div>
-            <button class="save-btn" id="start-session-btn">Save</button>
-        </div>
-    </div>
-
-    <div class="modal-overlay" id="info-modal" style="display: none;">
-        <div class="modal info-modal-content">
-            <button class="close-info-btn" id="close-info-btn" title="Close">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
-            
-            <h2 style="margin-bottom: 20px; color: var(--accent-color);">About API2CHAT</h2>
-            
-            <div class="info-section">
-                <h3>Zero-Knowledge & Secure</h3>
-                <p>This is a purely client-side GUI. <strong>No data, API keys, or chat logs are sent to or stored on any server</strong>. Chats are kept only in your browser's local storage as JSON, and everything runs safely on your own machine.</p>
-            </div>
-            
-            <div class="info-section">
-                <h3>Maximum Compatibility</h3>
-                <p>Host it absolutely anywhere! It's fully compatible with basic, low-tier hosting (like Namecheap, HostGator, Bluehost). It requires <strong>no PHP, Node.js, or backend architecture</strong> to run.</p>
-            </div>
-            
-            <div class="info-section">
-                <h3>Universal Access</h3>
-                <p>Works natively on Windows, macOS, Linux, Android, and iOS. Just download the release from <a href="https://github.com/PacifAIst/API2CHAT" target="_blank">GitHub</a>, unzip the folder, and open <code>index.html</code> in any modern browser.</p>
-            </div>
-            
-            <div class="info-section">
-                <h3>Complete Wipe</h3>
-                <p>Click the <strong>Flush session</strong> button next to the chat box at any time to instantly wipe your credentials, name, and all saved chats from memory and local storage, leaving zero trace.</p>
-            </div>
-
-            <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
-            
-            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 0;">
-                <strong>Author:</strong> Dr. Manuel Herrador (<a href="mailto:mherrador@ujaen.es" style="color: var(--accent-color); text-decoration: none;">mherrador@ujaen.es</a>)<br>
-                <strong>License:</strong> Apache 2.0
-            </p>
         </div>
     </div>
 

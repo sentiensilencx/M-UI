@@ -13,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
           apiModel = get('api-model'), 
           urlGroup = get('url-group'), 
           modelGroup = get('model-group'),
-          infoModal = get('info-modal'),
           nameInput = get('user-name'),
           greetingName = get('greeting-name'),
           modelName = get('model-name'),
@@ -50,6 +49,21 @@ document.addEventListener('DOMContentLoaded', () => {
     settingsModal.addEventListener('click', e => { if (e.target === settingsModal) closeSettings(); });
     get('model-btn').addEventListener('click', openSettings);
 
+    // Category tabs + search
+    d.querySelectorAll('.settings-cat').forEach(cat => {
+        cat.addEventListener('click', () => {
+            d.querySelectorAll('.settings-cat').forEach(c => c.classList.toggle('active', c === cat));
+            d.querySelectorAll('.settings-pane').forEach(p => p.hidden = p.dataset.pane !== cat.dataset.cat);
+        });
+    });
+
+    get('settings-search').addEventListener('input', function() {
+        const q = this.value.trim().toLowerCase();
+        d.querySelectorAll('.settings-cat').forEach(c => {
+            c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+
     startBtn.addEventListener('click', () => {
         const u = apiUrl.value.trim(), k = apiKey.value.trim().replace(/^bearer\s+/i, ''), m = apiModel.value.trim();
         if (u && k && m) {
@@ -71,10 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 2. CONTROLS
-    get('info-btn').addEventListener('click', () => infoModal.style.display = 'flex');
-    get('close-info-btn').addEventListener('click', () => infoModal.style.display = 'none');
-    infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.style.display = 'none'; });
-
     get('restart-btn').addEventListener('click', () => {
         sUrl = sKey = sModel = sName = ''; // Zero-Knowledge Flush
         apiKey.value = nameInput.value = '';
@@ -84,6 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         messagesArea.querySelectorAll('.message').forEach(m => m.remove());
         showGreeting();
         renderChatList();
+        updateGreeting();
         updateModelLabel();
         closeSettings();
     });
