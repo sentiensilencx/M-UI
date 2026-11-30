@@ -151,6 +151,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (g) { g.style.display = ''; }
     }
 
+    function renderMarkdown(el, text) {
+        if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') { el.textContent = text; return; }
+        el.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
+    }
+
     function appendMsg(role, text, reasoning) {
         const g = d.querySelector('.greeting');
         if (g && g.style.display !== 'none') { g.style.display = 'none'; }
@@ -168,12 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 c.appendChild(wrap);
             }
             const body = d.createElement('div');
-            if (typeof marked !== 'undefined') {
-                body.innerHTML = marked.parse(text);
-                if (typeof hljs !== 'undefined') body.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
-            } else body.textContent = text;
+            renderMarkdown(body, text);
+            if (typeof hljs !== 'undefined') body.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
             c.appendChild(body);
-        } else c.textContent = text;
+        } else renderMarkdown(c, text);
         
         div.appendChild(c); messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
         return c;
