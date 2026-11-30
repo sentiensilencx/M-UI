@@ -327,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const reader = res.body.getReader(), dec = new TextDecoder();
-            let buf = '', reply = '', reasoning = '', lastPaint = 0;
+            let buf = '', reply = '', reasoning = '', lastPaint = 0, lastLen = 0;
             let box = null, traceEl = null, bodyEl = null;
             const ensureSkeleton = () => {
                 ui.remove();
@@ -355,7 +355,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!force && now - lastPaint < 40) return;
                 lastPaint = now;
                 if (reasoning && traceEl) traceEl.textContent = reasoning;
-                if (reply) renderMarkdown(bodyEl, reply);
+                if (reply) {
+                    renderMarkdown(bodyEl, reply);
+                    if (reply.length - lastLen > 200) { bodyEl.classList.remove('content-fade'); void bodyEl.offsetWidth; bodyEl.classList.add('content-fade'); }
+                    lastLen = reply.length;
+                }
                 messagesArea.scrollTop = messagesArea.scrollHeight;
             };
             while (true) {

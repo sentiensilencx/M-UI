@@ -302,7 +302,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .user-message .message-content {
     background-color: var(--bg-input);
     padding: 10px;
-    font-size: 18px;
+    font-size: 16px;
 }
 
 .message-content > :first-child { margin-top: 0; }
@@ -352,6 +352,16 @@ body.sidebar-hidden #topbar-toggle-btn {
 .thinking-block {
     margin-bottom: 12px;
     font-family: 'Finlandica', sans-serif;
+    animation: block-fade 0.25s ease;
+}
+
+@keyframes block-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.content-fade {
+    animation: block-fade 0.25s ease;
 }
 
 .thinking-toggle {
