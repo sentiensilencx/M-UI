@@ -289,7 +289,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .ai-message .message-content {
     background-color: transparent;
     font-family: 'Fenix', serif;
-    font-size: 18px;
+    font-size: 19px;
     width: 100%;
     max-width: none;
 }
@@ -581,15 +581,10 @@ textarea {
 .settings-footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 12px;
     padding: 16px 24px;
     border-top: 1px solid var(--border-color);
-}
-
-.settings-hint {
-    font-size: 12px;
-    color: var(--text-secondary);
 }
 
 .info-section {
@@ -700,14 +695,14 @@ textarea {
 }
 
 .save-btn {
-    padding: 9px 22px;
+    padding: 6px 14px;
     background-color: var(--text-primary);
     color: var(--bg-main);
     border: none;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .save-btn:hover {
