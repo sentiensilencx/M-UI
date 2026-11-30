@@ -13,14 +13,20 @@ document.addEventListener('DOMContentLoaded', () => {
           apiModel = get('api-model'), 
           urlGroup = get('url-group'), 
           modelGroup = get('model-group'),
-          infoModal = get('info-modal');
+          infoModal = get('info-modal'),
+          nameInput = get('user-name'),
+          greetingName = get('greeting-name'),
+          modelName = get('model-name'),
+          chatList = get('chat-list');
 
-    let sUrl = '', sKey = '', sModel = '';
+    const CHATS_KEY = 'm-ui-chats';
 
-    settingsModal.style.display = 'flex';
+    let sUrl = '', sKey = '', sModel = '', sName = '';
+    let currentId = null;
+    let currentMsgs = [];
 
-    // 1. SETUP & ENTER KEY SUPPORT
-    [apiUrl, apiModel, apiKey].forEach(el => el.addEventListener('keydown', e => {
+    // 1. SETTINGS
+    [apiUrl, apiModel, apiKey, nameInput].forEach(el => el.addEventListener('keydown', e => {
         if (e.key === 'Enter') startBtn.click();
     }));
 
@@ -36,11 +42,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    function openSettings() { settingsModal.style.display = 'flex'; }
+    function closeSettings() { settingsModal.style.display = 'none'; }
+
+    get('settings-btn').addEventListener('click', openSettings);
+    get('close-settings-btn').addEventListener('click', closeSettings);
+    settingsModal.addEventListener('click', e => { if (e.target === settingsModal) closeSettings(); });
+    get('model-btn').addEventListener('click', openSettings);
+
     startBtn.addEventListener('click', () => {
         const u = apiUrl.value.trim(), k = apiKey.value.trim().replace(/^bearer\s+/i, ''), m = apiModel.value.trim();
-        if (u && k && m) { sUrl = u; sKey = k; sModel = m; settingsModal.style.display = 'none'; inputArea.style.display = 'block'; }
+        if (u && k && m) {
+            sUrl = u; sKey = k; sModel = m;
+            sName = nameInput.value.trim();
+            updateGreeting();
+            updateModelLabel();
+            closeSettings();
+        }
         else alert("Please provide an API Key, URL, and Model.");
     });
+
+    function updateGreeting() {
+        greetingName.textContent = sName ? `Hi, ${sName}!` : 'Hi, there!';
+    }
+
+    function updateModelLabel() {
+        modelName.textContent = sModel || 'Model';
+    }
 
     // 2. CONTROLS
     get('info-btn').addEventListener('click', () => infoModal.style.display = 'flex');
@@ -48,11 +76,24 @@ document.addEventListener('DOMContentLoaded', () => {
     infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.style.display = 'none'; });
 
     get('restart-btn').addEventListener('click', () => {
-        sUrl = sKey = sModel = apiKey.value = ''; // Zero-Knowledge Flush
+        sUrl = sKey = sModel = sName = ''; // Zero-Knowledge Flush
+        apiKey.value = nameInput.value = '';
+        currentId = null;
+        currentMsgs = [];
+        localStorage.removeItem(CHATS_KEY);
         messagesArea.querySelectorAll('.message').forEach(m => m.remove());
-        inputArea.style.display = 'none';
-        settingsModal.style.display = 'flex';
-        d.querySelector('input[value="openrouter"]').click(); // Reset radio
+        showGreeting();
+        renderChatList();
+        updateModelLabel();
+        closeSettings();
+    });
+
+    get('new-chat-btn').addEventListener('click', () => {
+        currentId = null;
+        currentMsgs = [];
+        messagesArea.querySelectorAll('.message').forEach(m => m.remove());
+        showGreeting();
+        renderChatList();
     });
 
     // 3. INPUT & FILE HANDLING
@@ -66,7 +107,15 @@ document.addEventListener('DOMContentLoaded', () => {
     get('remove-file-btn').addEventListener('click', () => { fileUpload.value = ''; get('file-preview').style.display = 'none'; });
 
     // 4. UI RENDERING
+    function showGreeting() {
+        const g = d.querySelector('.greeting');
+        if (g) { g.style.display = ''; }
+    }
+
     function appendMsg(role, text) {
+        const g = d.querySelector('.greeting');
+        if (g && g.style.display !== 'none') { g.style.display = 'none'; }
+
         const div = d.createElement('div'), c = d.createElement('div');
         div.className = `message ${role}-message`; c.className = 'message-content';
         
@@ -79,7 +128,53 @@ document.addEventListener('DOMContentLoaded', () => {
         return c;
     }
 
-    // 5. API LOGIC
+    // 5. CHAT PERSISTENCE (localStorage, JSON only — nothing leaves the browser)
+    function loadChats() {
+        try { return JSON.parse(localStorage.getItem(CHATS_KEY)) || []; } catch { return []; }
+    }
+
+    function saveChats(list) {
+        localStorage.setItem(CHATS_KEY, JSON.stringify(list));
+    }
+
+    function saveCurrent() {
+        if (!currentMsgs.length) return;
+        if (currentId === null) currentId = Date.now();
+        const list = loadChats();
+        const firstUser = currentMsgs.find(m => m.role === 'user');
+        const title = (firstUser ? firstUser.content : 'New chat').slice(0, 34);
+        const existing = list.find(c => c.id === currentId);
+        if (existing) { existing.title = title; existing.messages = currentMsgs; }
+        else list.push({ id: currentId, title: title, messages: currentMsgs });
+        saveChats(list);
+        renderChatList();
+    }
+
+    function renderChatList() {
+        chatList.innerHTML = '';
+        loadChats().forEach(c => {
+            const item = d.createElement('span');
+            item.className = 'chat-item' + (c.id === currentId ? ' active' : '');
+            item.textContent = c.title;
+            item.addEventListener('click', () => openChat(c.id));
+            chatList.appendChild(item);
+        });
+    }
+
+    function openChat(id) {
+        const chat = loadChats().find(c => c.id === id);
+        if (!chat) return;
+        currentId = id;
+        currentMsgs = chat.messages.map(m => ({ role: m.role, content: m.content }));
+        messagesArea.querySelectorAll('.message').forEach(m => m.remove());
+        showGreeting();
+        currentMsgs.forEach(m => appendMsg(m.role, m.content));
+        renderChatList();
+    }
+
+    renderChatList();
+
+    // 6. API LOGIC
     async function handleMsg() {
         const txt = chatInput.value.trim(), file = fileUpload.files[0];
         if (!txt && !file) return;
@@ -92,8 +187,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         appendMsg('user', txt);
+        currentMsgs.push({ role: 'user', content: txt });
+        saveCurrent();
         const ui = appendMsg('ai', 'Thinking...');
-        if (!sUrl || !sKey) return ui.textContent = "Error: Missing API Context. Please restart session.";
+        if (!sUrl || !sKey) return ui.textContent = "Error: Missing API Context. Please add your API key in Settings.";
 
         let fUrl = `${sUrl.trim().replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}/chat/completions`;
 
@@ -113,9 +210,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(err);
             }
             ui.parentElement.remove(); 
-            appendMsg('ai', (await res.json()).choices[0].message.content);
+            const reply = (await res.json()).choices[0].message.content;
+            appendMsg('ai', reply);
+            currentMsgs.push({ role: 'ai', content: reply });
+            saveCurrent();
         } catch (e) { 
-            ui.textContent = `❌ ${e.message}`; 
+            ui.textContent = e.message; 
             ui.style.color = '#ff6b6b'; 
         }
     }

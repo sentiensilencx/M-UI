@@ -13,14 +13,32 @@
 
     <aside class="sidebar">
         <h1 class="brand">Mandela</h1>
+        <button class="new-btn" id="new-chat-btn" title="New chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New</span>
+        </button>
         <nav class="side-nav">
-            <span class="side-item">- New</span>
-            <span class="side-item">- Projects</span>
-            <span class="side-item">- Artifacts</span>
-            <span class="side-item">- Code</span>
+            <span class="side-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                Projects
+            </span>
+            <span class="side-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V4M8.5 7.5L12 4l3.5 3.5"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+                Artifacts
+            </span>
+            <span class="side-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M13 6l-2 12"/></svg>
+                Code
+            </span>
         </nav>
-        <h2 class="side-heading">Chats &amp; Tasks</h2>
-        <span class="side-bottom">Settings</span>
+        <div class="side-section">
+            <h2 class="side-heading">Chats &amp; Tasks</h2>
+            <div class="chat-list" id="chat-list"></div>
+        </div>
+        <button class="side-bottom" id="settings-btn" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+            <span>Settings</span>
+        </button>
     </aside>
 
     <main class="chat-container">
@@ -33,24 +51,36 @@
                     <ellipse cx="0" cy="-13" rx="5.5" ry="11" transform="rotate(216)"/>
                     <ellipse cx="0" cy="-13" rx="5.5" ry="11" transform="rotate(288)"/>
                 </svg>
-                <span>Hi, Hazel!</span>
+                <span id="greeting-name">Hi, there!</span>
             </div>
         </div>
 
-        <div class="input-area" id="input-area" style="display: none;">
+        <div class="input-area" id="input-area">
             <div class="input-wrapper">
                 <input type="file" id="file-upload" class="hidden-file-input" accept=".txt,.pdf,.csv,.md">
-                <button class="icon-btn attachment-btn" id="attach-btn" title="Attach File">📎</button>
-                <textarea id="chat-input" rows="1"></textarea>
+                <button class="icon-btn attachment-btn" id="attach-btn" title="Attach File">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <textarea id="chat-input" placeholder="How can I help you today?" rows="1"></textarea>
                 
-                <div class="input-divider"></div>
-                
-                <button class="control-btn" id="info-btn" title="Information">ℹ️  Info </button>
-                <button class="control-btn" id="restart-btn" title="Restart Session">🔄 Flush session </button>
+                <div class="input-right">
+                    <button class="icon-btn control-icon" id="info-btn" title="Information">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                    </button>
+                    <button class="icon-btn control-icon" id="restart-btn" title="Restart Session">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    </button>
+                    <button class="model-btn" id="model-btn" title="Model settings">
+                        <span id="model-name">Model</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                </div>
             </div>
             <div class="file-preview" id="file-preview" style="display: none;">
                 <span id="file-name">filename.txt</span>
-                <button class="icon-btn remove-file-btn" id="remove-file-btn">❌</button>
+                <button class="icon-btn remove-file-btn" id="remove-file-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
             </div>
         </div>
     </main>
@@ -65,9 +95,17 @@
 
     <div class="modal-overlay" id="settings-modal">
         <div class="modal">
-            <h2>Start Session</h2>
-            <p style="margin-bottom: 15px; color: var(--text-secondary); font-size: 14px;">Select your API provider. Zero-knowledge: no data stored.</p>
+            <button class="close-info-btn" id="close-settings-btn" title="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <h2>Settings</h2>
+            <p style="margin-bottom: 15px; color: var(--text-secondary); font-size: 14px;">Zero-knowledge: nothing is stored on any server.</p>
             
+            <div class="form-group">
+                <label>Your name</label>
+                <input type="text" id="user-name" placeholder="Shown in the greeting" autocomplete="off">
+            </div>
+
             <div class="form-group radio-group">
             <label><input type="radio" name="api-provider" value="openai"> OpenAI (gpt-4o-mini)</label>
             <label><input type="radio" name="api-provider" value="deepseek"> DeepSeek (DeepSeek 3.2)</label>
@@ -89,34 +127,36 @@
                 <label>API Key</label>
                 <input type="password" id="api-key" placeholder="Enter your API Key..." autocomplete="off">
             </div>
-            <button class="save-btn" id="start-session-btn">Start Chat</button>
+            <button class="save-btn" id="start-session-btn">Save</button>
         </div>
     </div>
 
     <div class="modal-overlay" id="info-modal" style="display: none;">
         <div class="modal info-modal-content">
-            <button class="close-info-btn" id="close-info-btn" title="Close">❌</button>
+            <button class="close-info-btn" id="close-info-btn" title="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
             
-            <h2 style="margin-bottom: 20px; color: var(--accent-color);">ℹ️ About API2CHAT</h2>
+            <h2 style="margin-bottom: 20px; color: var(--accent-color);">About API2CHAT</h2>
             
             <div class="info-section">
-                <h3>🛡️ Zero-Knowledge & Secure</h3>
-                <p>This is a purely client-side GUI. <strong>No data, API keys, or chat logs are stored</strong> anywhere on any server. Everything runs safely within your own browser's temporary memory.</p>
+                <h3>Zero-Knowledge & Secure</h3>
+                <p>This is a purely client-side GUI. <strong>No data, API keys, or chat logs are sent to or stored on any server</strong>. Chats are kept only in your browser's local storage as JSON, and everything runs safely on your own machine.</p>
             </div>
             
             <div class="info-section">
-                <h3>⚡ Maximum Compatibility</h3>
+                <h3>Maximum Compatibility</h3>
                 <p>Host it absolutely anywhere! It's fully compatible with basic, low-tier hosting (like Namecheap, HostGator, Bluehost). It requires <strong>no PHP, Node.js, or backend architecture</strong> to run.</p>
             </div>
             
             <div class="info-section">
-                <h3>📱 Universal Access</h3>
+                <h3>Universal Access</h3>
                 <p>Works natively on Windows, macOS, Linux, Android, and iOS. Just download the release from <a href="https://github.com/PacifAIst/API2CHAT" target="_blank">GitHub</a>, unzip the folder, and open <code>index.html</code> in any modern browser.</p>
             </div>
             
             <div class="info-section">
-                <h3>🔄 Complete Wipe</h3>
-                <p>Click the <strong>Flush session</strong> button next to the chat box at any time to instantly wipe your credentials and chat history from memory, leaving zero trace.</p>
+                <h3>Complete Wipe</h3>
+                <p>Click the <strong>Flush session</strong> button next to the chat box at any time to instantly wipe your credentials, name, and all saved chats from memory and local storage, leaving zero trace.</p>
             </div>
 
             <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
