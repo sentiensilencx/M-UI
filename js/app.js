@@ -198,29 +198,14 @@ document.addEventListener('DOMContentLoaded', () => {
         el.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
     }
 
-    function fadeTail(el, newChars) {
-        if (newChars <= 0) return;
-        let node = null;
-        const walker = d.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) { if (walker.currentNode.nodeValue.trim()) node = walker.currentNode; }
-        if (!node) return;
-        const txt = node.nodeValue;
-        const size = Math.min(newChars + 24, txt.length);
-        const tailStart = txt.length - size;
-        const parts = txt.slice(tailStart).split(/(\s+)/);
-        const frag = d.createDocumentFragment();
-        if (tailStart > 0) frag.appendChild(d.createTextNode(txt.slice(0, tailStart)));
-        let wrapped = 0;
-        for (const part of parts) {
-            if (!part) continue;
-            if (/^\s+$/.test(part) || wrapped >= 12) { frag.appendChild(d.createTextNode(part)); continue; }
-            const span = d.createElement('span');
-            span.className = 'word-fade';
-            span.textContent = part;
-            frag.appendChild(span);
-            wrapped++;
+    function lastBoundary(s, after) {
+        let i = s.lastIndexOf('\n\n');
+        while (i > after) {
+            const fences = (s.slice(0, i).match(/```/g) || []).length;
+            if (fences % 2 === 0) return i;
+            i = s.lastIndexOf('\n\n', i - 1);
         }
-        node.parentNode.replaceChild(frag, node);
+        return -1;
     }
 
     function appendMsg(role, text, reasoning) {
@@ -327,8 +312,8 @@ document.addEventListener('DOMContentLoaded', () => {
         get('chat-context-menu').hidden = true;
     }
 
-    function deleteChat(id) {
-        if (!confirm('Delete this chat?')) return;
+    async function deleteChat(id) {
+        if (!(await askConfirm('Delete this chat?'))) return;
         saveChats(loadChats().filter(c => c.id !== id));
         if (currentId === id) {
             currentId = null;
@@ -374,7 +359,25 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('blur', () => commit(true));
     }
 
+    let confirmResolve = null;
+
+    function askConfirm(text) {
+        get('confirm-text').textContent = text;
+        get('confirm-modal').hidden = false;
+        return new Promise(res => { confirmResolve = res; });
+    }
+
+    function settleConfirm(v) {
+        get('confirm-modal').hidden = true;
+        if (confirmResolve) { confirmResolve(v); confirmResolve = null; }
+    }
+
     d.addEventListener('click', closeChatMenu);
+    d.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !get('confirm-modal').hidden) settleConfirm(false);
+    });
+    get('confirm-ok-btn').addEventListener('click', () => settleConfirm(true));
+    get('confirm-cancel-btn').addEventListener('click', () => settleConfirm(false));
     get('rename-chat-btn').addEventListener('click', () => {
         const id = menuChatId;
         closeChatMenu();
@@ -444,8 +447,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const reader = res.body.getReader(), dec = new TextDecoder();
-            let buf = '', reply = '', reasoning = '', lastPaint = 0, lastLen = 0;
-            let box = null, traceEl = null, bodyEl = null;
+            let buf = '', reply = '', reasoning = '', lastPaint = 0, paintedTo = 0;
+            let box = null, traceEl = null, bodyEl = null, tailEl = null;
             const ensureSkeleton = () => {
                 ui.remove();
                 if (box) return;
@@ -453,6 +456,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 div.className = 'message ai-message'; c.className = 'message-content';
                 box = c;
                 bodyEl = d.createElement('div');
+                tailEl = d.createElement('div');
+                bodyEl.appendChild(tailEl);
                 c.appendChild(bodyEl);
                 div.appendChild(c); messagesArea.appendChild(div);
                 skelDiv = div;
@@ -473,9 +478,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 lastPaint = now;
                 if (reasoning && traceEl) traceEl.textContent = reasoning;
                 if (reply) {
-                    renderMarkdown(bodyEl, reply);
-                    fadeTail(bodyEl, reply.length - lastLen);
-                    lastLen = reply.length;
+                    const b = lastBoundary(reply, paintedTo);
+                    if (b > paintedTo) {
+                        const blk = d.createElement('div');
+                        blk.className = 'blk-fade';
+                        renderMarkdown(blk, reply.slice(paintedTo, b));
+                        bodyEl.insertBefore(blk, tailEl);
+                        paintedTo = b;
+                    }
+                    renderMarkdown(tailEl, reply.slice(paintedTo));
                 }
                 messagesArea.scrollTop = messagesArea.scrollHeight;
             };

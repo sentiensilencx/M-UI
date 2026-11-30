@@ -206,6 +206,68 @@ select {
     background-color: var(--hover-color);
 }
 
+#confirm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+#confirm-modal[hidden] {
+    display: none;
+}
+
+.confirm-box {
+    width: 320px;
+    background-color: var(--bg-modal);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    animation: block-fade 0.2s ease;
+}
+
+.confirm-box p {
+    margin: 0 0 16px;
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.confirm-actions button {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.confirm-actions button:hover {
+    background-color: var(--hover-color);
+}
+
+#confirm-ok-btn {
+    background-color: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--bg-main);
+}
+
+#confirm-ok-btn:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+}
+
 .side-bottom {
     display: flex;
     align-items: center;
@@ -406,14 +468,8 @@ body.sidebar-hidden #topbar-toggle-btn {
     to { opacity: 1; }
 }
 
-.word-fade {
-    display: inline-block;
-    animation: word-fade 0.25s ease both;
-}
-
-@keyframes word-fade {
-    from { opacity: 0; transform: translateY(2px); }
-    to { opacity: 1; transform: translateY(0); }
+.blk-fade {
+    animation: block-fade 0.3s ease both;
 }
 
 .thinking-toggle {
