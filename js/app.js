@@ -64,7 +64,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function openSettings() {
         settingsModal.classList.remove('closing');
         settingsModal.style.display = 'flex';
+        startBtn.style.display = 'none';
     }
+
+    const markDirty = () => { startBtn.style.display = 'inline-flex'; };
+    [apiUrl, apiModel, apiKey, nameInput].forEach(el => el.addEventListener('input', markDirty));
+    d.querySelectorAll('input[name="api-provider"], input[name="ai-font"]').forEach(el => el.addEventListener('change', markDirty));
+    get('ui-text-font').addEventListener('change', markDirty);
 
     function closeSettings() {
         if (settingsModal.style.display === 'none' || settingsModal.classList.contains('closing')) return;
@@ -113,6 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, aiFont: aiFont, uiTextFont: uiTextFontOn }));
             updateGreeting();
             updateModelLabel();
+            startBtn.style.display = 'none';
             closeSettings();
         }
         else alert("Please provide an API Key, URL, and Model.");

@@ -294,7 +294,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .ai-message .message-content {
     background-color: transparent;
     font-family: var(--font-ai, 'Ovo', serif);
-    font-size: 19px;
+    font-size: 18px;
     width: 100%;
     max-width: none;
 }
@@ -302,6 +302,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .user-message .message-content {
     background-color: var(--bg-input);
     padding: 10px;
+    font-size: 18px;
 }
 
 .message-content > :first-child { margin-top: 0; }
@@ -536,7 +537,7 @@ textarea {
 .settings-top {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 12px;
     padding: 16px 24px;
     border-bottom: 1px solid var(--border-color);
@@ -614,15 +615,6 @@ textarea {
 .flush-btn:hover {
     background-color: var(--hover-color);
     color: var(--text-primary);
-}
-
-.settings-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 16px 24px;
-    border-top: 1px solid var(--border-color);
 }
 
 .info-section {
