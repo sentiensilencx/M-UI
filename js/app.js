@@ -45,22 +45,24 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeSettings() { settingsModal.style.display = 'none'; }
 
     get('settings-btn').addEventListener('click', openSettings);
-    get('close-settings-btn').addEventListener('click', closeSettings);
-    settingsModal.addEventListener('click', e => { if (e.target === settingsModal) closeSettings(); });
-    get('model-btn').addEventListener('click', openSettings);
+    get('close-settings-btn').addEventListener('click', closeSettings);    get('model-btn').addEventListener('click', openSettings);
 
-    // Category tabs + search
+    // Sidebar toggle
+    const sidebar = d.querySelector('.sidebar');
+    function toggleSidebar() { sidebar.classList.toggle('hidden'); }
+    get('sidebar-toggle-btn').addEventListener('click', toggleSidebar);
+    d.addEventListener('keydown', e => {
+        if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+            e.preventDefault();
+            toggleSidebar();
+        }
+    });
+
+    // Category tabs
     d.querySelectorAll('.settings-cat').forEach(cat => {
         cat.addEventListener('click', () => {
             d.querySelectorAll('.settings-cat').forEach(c => c.classList.toggle('active', c === cat));
             d.querySelectorAll('.settings-pane').forEach(p => p.hidden = p.dataset.pane !== cat.dataset.cat);
-        });
-    });
-
-    get('settings-search').addEventListener('input', function() {
-        const q = this.value.trim().toLowerCase();
-        d.querySelectorAll('.settings-cat').forEach(c => {
-            c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none';
         });
     });
 
