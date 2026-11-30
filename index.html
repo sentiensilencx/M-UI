@@ -4,37 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>API2CHAT - ZERO-KNOWLEDGE AND MAX COMPATIBLE LLM API CHAT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ovo&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body> 
 
+    <aside class="sidebar">
+        <h1 class="brand">Mandela</h1>
+        <nav class="side-nav">
+            <span class="side-item">- New</span>
+            <span class="side-item">- Projects</span>
+            <span class="side-item">- Artifacts</span>
+            <span class="side-item">- Code</span>
+        </nav>
+        <h2 class="side-heading">Chats &amp; Tasks</h2>
+        <span class="side-bottom">Settings</span>
+    </aside>
+
     <main class="chat-container">
         <div class="messages-area" id="messages-area">
-           <pre class="ascii-logo">
- █████╗ ██████╗ ██╗██████╗  ██████╗██╗  ██╗ █████╗ ████████╗
-██╔══██╗██╔══██╗██║╚════██╗██╔════╝██║  ██║██╔══██╗╚══██╔══╝
-███████║██████╔╝██║ █████╔╝██║     ███████║███████║   ██║   
-██╔══██║██╔═══╝ ██║██╔═══╝ ██║     ██╔══██║██╔══██║   ██║   
-██║  ██║██║     ██║███████╗╚██████╗██║  ██║██║  ██║   ██║   
-╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   
-[ ZERO-KNOWLEDGE AND MAX COMPATIBLE LLM API CHAT ]
-</pre>
-
-<style>
-.ascii-logo {
-    text-align: center;
-    font-family: monospace;
-    white-space: pre;
-    margin: 0px auto;
-}
-</style>
+            <div class="greeting">
+                <svg class="greeting-icon" viewBox="-26 -26 52 52" fill="none" stroke="#dddddd" stroke-width="1.6">
+                    <ellipse cx="0" cy="-13" rx="5.5" ry="11"/>
+                    <ellipse cx="0" cy="-13" rx="5.5" ry="11" transform="rotate(72)"/>
+                    <ellipse cx="0" cy="-13" rx="5.5" ry="11" transform="rotate(144)"/>
+                    <ellipse cx="0" cy="-13" rx="5.5" ry="11" transform="rotate(216)"/>
+                    <ellipse cx="0" cy="-13" rx="5.5" ry="11" transform="rotate(288)"/>
+                </svg>
+                <span>Hi, Hazel!</span>
             </div>
+        </div>
 
         <div class="input-area" id="input-area" style="display: none;">
             <div class="input-wrapper">
                 <input type="file" id="file-upload" class="hidden-file-input" accept=".txt,.pdf,.csv,.md">
                 <button class="icon-btn attachment-btn" id="attach-btn" title="Attach File">📎</button>
-                <textarea id="chat-input" placeholder="Message... (Press Enter to send a message or ask about an attached file)" rows="1"></textarea>
+                <textarea id="chat-input" rows="1"></textarea>
                 
                 <div class="input-divider"></div>
                 
@@ -47,6 +54,14 @@
             </div>
         </div>
     </main>
+
+    <div class="ghost-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#dddddd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a7 7 0 0 0-7 7v10l2.33-2 2.34 2 2.33-2 2.33 2 2.34-2 2.33 2V10a7 7 0 0 0-7-7z"/>
+            <circle cx="9.5" cy="10.5" r="0.6" fill="#dddddd" stroke="none"/>
+            <circle cx="14.5" cy="10.5" r="0.6" fill="#dddddd" stroke="none"/>
+        </svg>
+    </div>
 
     <div class="modal-overlay" id="settings-modal">
         <div class="modal">
