@@ -20,8 +20,16 @@ document.addEventListener('DOMContentLoaded', () => {
           chatTitle = get('chat-title');
 
     const CHATS_KEY = 'm-ui-chats';
+    const SETTINGS_KEY = 'm-ui-settings';
 
     let sUrl = '', sKey = '', sModel = '', sName = '';
+    try {
+        const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+        sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
+        apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName;
+    } catch { }
+    updateGreeting();
+    updateModelLabel();
     let currentId = null;
     let currentMsgs = [];
 
@@ -87,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (u && k && m) {
             sUrl = u; sKey = k; sModel = m;
             sName = nameInput.value.trim();
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName }));
             updateGreeting();
             updateModelLabel();
             closeSettings();
@@ -109,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentId = null;
         currentMsgs = [];
         localStorage.removeItem(CHATS_KEY);
+        localStorage.removeItem(SETTINGS_KEY);
         messagesArea.querySelectorAll('.message').forEach(m => m.remove());
         showGreeting();
         renderChatList();
