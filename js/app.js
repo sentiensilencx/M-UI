@@ -23,23 +23,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const SETTINGS_KEY = 'm-ui-settings';
     const instructInput = get('ai-instructions');
 
-    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', aiFont = 'ovo', uiTextFontOn = false;
+    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
         sInstruct = st.instructions || '';
         if (st.aiFont) aiFont = st.aiFont;
-        uiTextFontOn = !!st.uiTextFont;
+        if (st.uiFont) uiFont = st.uiFont; else if (st.uiTextFont) uiFont = 'finlandica-text';
+        if (st.thinkFont) thinkFont = st.thinkFont;
         apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName;
     } catch { }
     instructInput.value = sInstruct;
     const aiFontRadio = d.querySelector(`input[name="ai-font"][value="${aiFont}"]`);
     if (aiFontRadio) aiFontRadio.checked = true;
-    get('ui-text-font').checked = uiTextFontOn;
+    const uiFontRadio = d.querySelector(`input[name="ui-font"][value="${uiFont}"]`);
+    if (uiFontRadio) uiFontRadio.checked = true;
+    const thinkFontRadio = d.querySelector(`input[name="think-font"][value="${thinkFont}"]`);
+    if (thinkFontRadio) thinkFontRadio.checked = true;
     function applyFonts() {
         const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif" };
+        const uiMap = { finlandica: "'Finlandica', sans-serif", 'finlandica-text': "'Finlandica Text', sans-serif" };
         d.documentElement.style.setProperty('--font-ai', aiMap[aiFont] || aiMap.ovo);
-        d.documentElement.style.setProperty('--font-ui', uiTextFontOn ? "'Finlandica Text', sans-serif" : "'Finlandica', sans-serif");
+        d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap.finlandica);
+        d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap.finlandica);
     }
     applyFonts();
     updateGreeting();
@@ -72,8 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const markDirty = () => { startBtn.style.display = 'inline-flex'; };
     [apiUrl, apiModel, apiKey, nameInput, instructInput].forEach(el => el.addEventListener('input', markDirty));
-    d.querySelectorAll('input[name="api-provider"], input[name="ai-font"]').forEach(el => el.addEventListener('change', markDirty));
-    get('ui-text-font').addEventListener('change', markDirty);
+    d.querySelectorAll('input[name="api-provider"], input[name="ai-font"], input[name="ui-font"], input[name="think-font"]').forEach(el => el.addEventListener('change', markDirty));
 
     function closeSettings() {
         if (settingsModal.style.display === 'none' || settingsModal.classList.contains('closing')) return;
@@ -118,9 +123,12 @@ document.addEventListener('DOMContentLoaded', () => {
             sInstruct = instructInput.value.trim();
             const chosenFont = d.querySelector('input[name="ai-font"]:checked');
             aiFont = chosenFont ? chosenFont.value : 'ovo';
-            uiTextFontOn = get('ui-text-font').checked;
+            const uiChoice = d.querySelector('input[name="ui-font"]:checked');
+            uiFont = uiChoice ? uiChoice.value : 'finlandica';
+            const thinkChoice = d.querySelector('input[name="think-font"]:checked');
+            thinkFont = thinkChoice ? thinkChoice.value : 'finlandica';
             applyFonts();
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, aiFont: aiFont, uiTextFont: uiTextFontOn }));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
             updateGreeting();
             updateModelLabel();
             startBtn.style.display = 'none';
@@ -141,10 +149,13 @@ document.addEventListener('DOMContentLoaded', () => {
     get('restart-btn').addEventListener('click', () => {
         sUrl = sKey = sModel = sName = sInstruct = ''; // Zero-Knowledge Flush
         apiKey.value = nameInput.value = instructInput.value = '';
-        aiFont = 'ovo'; uiTextFontOn = false;
+        aiFont = 'ovo'; uiFont = 'finlandica'; thinkFont = 'finlandica';
         const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
         if (defaultFontRadio) defaultFontRadio.checked = true;
-        get('ui-text-font').checked = false;
+        const defaultUiRadio = d.querySelector('input[name="ui-font"][value="finlandica"]');
+        if (defaultUiRadio) defaultUiRadio.checked = true;
+        const defaultThinkRadio = d.querySelector('input[name="think-font"][value="finlandica"]');
+        if (defaultThinkRadio) defaultThinkRadio.checked = true;
         applyFonts();
         currentId = null;
         currentMsgs = [];
@@ -185,6 +196,32 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderMarkdown(el, text) {
         if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') { el.textContent = text; return; }
         el.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
+    }
+
+    function fadeTail(el, newChars) {
+        if (newChars <= 0) return;
+        let node = null;
+        const walker = d.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) { if (walker.currentNode.nodeValue.trim()) node = walker.currentNode; }
+        if (!node) return;
+        const txt = node.nodeValue;
+        const size = Math.min(newChars + 24, txt.length);
+        const tailStart = txt.length - size;
+        const parts = txt.slice(tailStart).split(/(\s+)/);
+        const frag = d.createDocumentFragment();
+        if (tailStart > 0) frag.appendChild(d.createTextNode(txt.slice(0, tailStart)));
+        let delay = 0, wrapped = 0;
+        for (const part of parts) {
+            if (!part) continue;
+            if (/^\s+$/.test(part) || wrapped >= 12) { frag.appendChild(d.createTextNode(part)); continue; }
+            const span = d.createElement('span');
+            span.className = 'word-fade';
+            span.style.animationDelay = delay + 'ms';
+            span.textContent = part;
+            frag.appendChild(span);
+            delay += 30; wrapped++;
+        }
+        node.parentNode.replaceChild(frag, node);
     }
 
     function appendMsg(role, text, reasoning) {
@@ -357,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (reasoning && traceEl) traceEl.textContent = reasoning;
                 if (reply) {
                     renderMarkdown(bodyEl, reply);
-                    if (reply.length - lastLen > 200) { bodyEl.classList.remove('content-fade'); void bodyEl.offsetWidth; bodyEl.classList.add('content-fade'); }
+                    fadeTail(bodyEl, reply.length - lastLen);
                     lastLen = reply.length;
                 }
                 messagesArea.scrollTop = messagesArea.scrollHeight;
