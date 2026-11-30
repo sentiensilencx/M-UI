@@ -230,7 +230,20 @@ document.addEventListener('DOMContentLoaded', () => {
             c.appendChild(body);
         } else renderMarkdown(c, text);
         
-        div.appendChild(c); messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
+        div.appendChild(c);
+        const bar = d.createElement('div'); bar.className = 'msg-actions';
+        const copy = d.createElement('button'); copy.type = 'button'; copy.title = 'Copy';
+        copy.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        copy.addEventListener('click', () => copyText(text, copy));
+        bar.appendChild(copy);
+        if (role === 'ai') {
+            const re = d.createElement('button'); re.type = 'button'; re.title = 'Regenerate';
+            re.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+            re.addEventListener('click', () => { if (!busy && messagesArea.lastElementChild === div) regenerate(); });
+            bar.appendChild(re);
+        }
+        div.appendChild(bar);
+        messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
         return c;
     }
 
@@ -359,6 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('blur', () => commit(true));
     }
 
+    let busy = false;
     let confirmResolve = null;
 
     function askConfirm(text) {
@@ -392,6 +406,19 @@ document.addEventListener('DOMContentLoaded', () => {
     renderChatList();
 
     // 6. API LOGIC
+    function copyText(text, btn) {
+        const done = () => { btn.title = 'Copied'; setTimeout(() => { btn.title = 'Copy'; }, 1200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, () => {});
+        } else {
+            const ta = d.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            d.body.appendChild(ta); ta.select();
+            try { d.execCommand('copy'); } catch { }
+            ta.remove();
+            done();
+        }
+    }
     function finishReply(reply, reasoning) {
         appendMsg('ai', reply, reasoning);
         currentMsgs.push({ role: 'ai', content: reply, reasoning: reasoning });
@@ -401,6 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function handleMsg() {
         const txt = chatInput.value.trim(), file = fileUpload.files[0];
         if (!txt && !file) return;
+        if (busy) return;
         chatInput.value = ''; chatInput.style.height = 'auto';
         
         let p = txt;
@@ -412,6 +440,10 @@ document.addEventListener('DOMContentLoaded', () => {
         appendMsg('user', txt);
         currentMsgs.push({ role: 'user', content: txt });
         saveCurrent();
+        await sendToAI(p);
+    }
+
+    async function sendToAI(p) {
         const ui = showThinking();
         if (!sUrl || !sKey) {
             ui.remove();
@@ -420,6 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        busy = true;
         let fUrl = `${sUrl.trim().replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}/chat/completions`;
         let skelDiv = null;
 
@@ -481,7 +514,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const b = lastBoundary(reply, paintedTo);
                     if (b > paintedTo) {
                         const blk = d.createElement('div');
-                        blk.className = 'blk-fade';
                         renderMarkdown(blk, reply.slice(paintedTo, b));
                         bodyEl.insertBefore(blk, tailEl);
                         paintedTo = b;
@@ -519,6 +551,20 @@ document.addEventListener('DOMContentLoaded', () => {
             if (skelDiv) skelDiv.remove();
             const c = appendMsg('ai', e.message);
             c.style.color = '#ff6b6b';
+        } finally {
+            busy = false;
         }
+    }
+
+    function regenerate() {
+        if (busy) return;
+        while (currentMsgs.length && currentMsgs[currentMsgs.length - 1].role === 'ai') currentMsgs.pop();
+        const lastUser = currentMsgs[currentMsgs.length - 1];
+        if (!lastUser || lastUser.role !== 'user') return;
+        saveCurrent();
+        messagesArea.querySelectorAll('.message').forEach(m => m.remove());
+        showGreeting();
+        currentMsgs.forEach(m => appendMsg(m.role, m.content, m.reasoning));
+        sendToAI(lastUser.content);
     }
 });

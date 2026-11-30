@@ -412,6 +412,43 @@ body.sidebar-hidden #topbar-toggle-btn {
     font-size: 16px;
 }
 
+.msg-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.message:hover .msg-actions {
+    opacity: 1;
+}
+
+.user-message .msg-actions {
+    justify-content: flex-end;
+}
+
+.msg-actions button {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.msg-actions button:hover {
+    background-color: var(--hover-color);
+    color: var(--text-primary);
+}
+
+.msg-actions svg {
+    width: 15px;
+    height: 15px;
+}
+
 .message-content > :first-child { margin-top: 0; }
 .message-content > :last-child { margin-bottom: 0; }
 .message-content p { margin: 8px 0; }
@@ -443,6 +480,17 @@ body.sidebar-hidden #topbar-toggle-btn {
     color: var(--text-secondary);
     font-size: 14px;
     padding: 15px;
+    background: linear-gradient(90deg, #5a5a58 0%, #dddddd 50%, #5a5a58 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: thinking-glimmer 1.8s linear infinite;
+}
+
+@keyframes thinking-glimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
 }
 
 .thinking-indicator::after {
@@ -466,10 +514,6 @@ body.sidebar-hidden #topbar-toggle-btn {
 @keyframes block-fade {
     from { opacity: 0; }
     to { opacity: 1; }
-}
-
-.blk-fade {
-    animation: block-fade 0.3s ease both;
 }
 
 .thinking-toggle {
