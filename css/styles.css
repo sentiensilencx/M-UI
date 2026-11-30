@@ -48,9 +48,9 @@ select {
 }
 
 .brand {
-    font-family: 'Ovo', serif;
-    font-weight: 400;
-    font-size: 30px;
+    font-family: 'Lora', serif;
+    font-weight: 550;
+    font-size: 22px;
     line-height: 1;
 }
 
