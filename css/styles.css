@@ -223,7 +223,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .messages-area {
     flex: 1;
     overflow-y: auto;
-    padding: 24px 23% 20px 23%;
+    padding: 24px 22% 20px 22%;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -289,7 +289,9 @@ body.sidebar-hidden #topbar-toggle-btn {
 .ai-message .message-content {
     background-color: transparent;
     font-family: 'Fenix', serif;
-    font-size: 17px;
+    font-size: 18px;
+    width: 100%;
+    max-width: none;
 }
 
 .user-message .message-content {
