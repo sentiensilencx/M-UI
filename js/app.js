@@ -21,15 +21,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const CHATS_KEY = 'm-ui-chats';
     const SETTINGS_KEY = 'm-ui-settings';
+    const instructInput = get('ai-instructions');
 
-    let sUrl = '', sKey = '', sModel = '', sName = '', aiFont = 'ovo', uiTextFontOn = false;
+    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', aiFont = 'ovo', uiTextFontOn = false;
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
+        sInstruct = st.instructions || '';
         if (st.aiFont) aiFont = st.aiFont;
         uiTextFontOn = !!st.uiTextFont;
         apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName;
     } catch { }
+    instructInput.value = sInstruct;
     const aiFontRadio = d.querySelector(`input[name="ai-font"][value="${aiFont}"]`);
     if (aiFontRadio) aiFontRadio.checked = true;
     get('ui-text-font').checked = uiTextFontOn;
@@ -68,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const markDirty = () => { startBtn.style.display = 'inline-flex'; };
-    [apiUrl, apiModel, apiKey, nameInput].forEach(el => el.addEventListener('input', markDirty));
+    [apiUrl, apiModel, apiKey, nameInput, instructInput].forEach(el => el.addEventListener('input', markDirty));
     d.querySelectorAll('input[name="api-provider"], input[name="ai-font"]').forEach(el => el.addEventListener('change', markDirty));
     get('ui-text-font').addEventListener('change', markDirty);
 
@@ -112,11 +115,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (u && k && m) {
             sUrl = u; sKey = k; sModel = m;
             sName = nameInput.value.trim();
+            sInstruct = instructInput.value.trim();
             const chosenFont = d.querySelector('input[name="ai-font"]:checked');
             aiFont = chosenFont ? chosenFont.value : 'ovo';
             uiTextFontOn = get('ui-text-font').checked;
             applyFonts();
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, aiFont: aiFont, uiTextFont: uiTextFontOn }));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, aiFont: aiFont, uiTextFont: uiTextFontOn }));
             updateGreeting();
             updateModelLabel();
             startBtn.style.display = 'none';
@@ -135,8 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. CONTROLS
     get('restart-btn').addEventListener('click', () => {
-        sUrl = sKey = sModel = sName = ''; // Zero-Knowledge Flush
-        apiKey.value = nameInput.value = '';
+        sUrl = sKey = sModel = sName = sInstruct = ''; // Zero-Knowledge Flush
+        apiKey.value = nameInput.value = instructInput.value = '';
         aiFont = 'ovo'; uiTextFontOn = false;
         const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
         if (defaultFontRadio) defaultFontRadio.checked = true;
@@ -268,6 +272,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderChatList();
 
     // 6. API LOGIC
+    function finishReply(reply, reasoning) {
+        appendMsg('ai', reply, reasoning);
+        currentMsgs.push({ role: 'ai', content: reply, reasoning: reasoning });
+        saveCurrent();
+    }
+
     async function handleMsg() {
         const txt = chatInput.value.trim(), file = fileUpload.files[0];
         if (!txt && !file) return;
@@ -291,12 +301,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         let fUrl = `${sUrl.trim().replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}/chat/completions`;
+        let skelDiv = null;
 
         try {
             const res = await fetch(fUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sKey}` },
-                body: JSON.stringify({ model: sModel, messages: [{ role: 'system', content: 'Answer at length. Give detailed, thorough, multi-paragraph responses.' }, { role: 'user', content: p }] })
+                body: JSON.stringify({ model: sModel, stream: true, messages: [{ role: 'system', content: sInstruct ? sInstruct : 'Answer at length. Give detailed, thorough, multi-paragraph responses.' }, { role: 'user', content: p }] })
             });
 
             if (!res.ok) {
@@ -308,14 +319,72 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(err);
             }
             ui.remove();
-            const msg = (await res.json()).choices[0].message;
-            const reply = msg.content;
-            const reasoning = msg.reasoning_content || msg.reasoning || null;
-            appendMsg('ai', reply, reasoning);
-            currentMsgs.push({ role: 'ai', content: reply, reasoning: reasoning });
-            saveCurrent();
+            const ctype = res.headers.get('content-type') || '';
+            if (!res.body || !ctype.includes('event-stream')) {
+                const msg = (await res.json()).choices[0].message;
+                finishReply(msg.content, msg.reasoning_content || msg.reasoning || null);
+                return;
+            }
+
+            const reader = res.body.getReader(), dec = new TextDecoder();
+            let buf = '', reply = '', reasoning = '', lastPaint = 0;
+            let box = null, traceEl = null, bodyEl = null;
+            const ensureSkeleton = () => {
+                ui.remove();
+                if (box) return;
+                const div = d.createElement('div'), c = d.createElement('div');
+                div.className = 'message ai-message'; c.className = 'message-content';
+                box = c;
+                bodyEl = d.createElement('div');
+                c.appendChild(bodyEl);
+                div.appendChild(c); messagesArea.appendChild(div);
+                skelDiv = div;
+            };
+            const ensureTrace = () => {
+                ensureSkeleton();
+                if (traceEl) return;
+                const wrapEl = d.createElement('div'); wrapEl.className = 'thinking-block';
+                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.textContent = 'Thinking';
+                traceEl = d.createElement('div'); traceEl.className = 'thinking-trace'; traceEl.hidden = true;
+                head.addEventListener('click', () => { traceEl.hidden = !traceEl.hidden; });
+                wrapEl.appendChild(head); wrapEl.appendChild(traceEl);
+                box.insertBefore(wrapEl, bodyEl);
+            };
+            const paint = (force) => {
+                const now = Date.now();
+                if (!force && now - lastPaint < 40) return;
+                lastPaint = now;
+                if (reasoning && traceEl) traceEl.textContent = reasoning;
+                if (reply) renderMarkdown(bodyEl, reply);
+                messagesArea.scrollTop = messagesArea.scrollHeight;
+            };
+            while (true) {
+                const chunk = await reader.read();
+                if (chunk.done) break;
+                buf += dec.decode(chunk.value, { stream: true });
+                let nl;
+                while ((nl = buf.indexOf('\n')) >= 0) {
+                    const line = buf.slice(0, nl).trim();
+                    buf = buf.slice(nl + 1);
+                    if (!line.startsWith('data:')) continue;
+                    const payload = line.slice(5).trim();
+                    if (payload === '[DONE]') continue;
+                    try {
+                        const delta = (JSON.parse(payload).choices || [{}])[0].delta || {};
+                        const dr = delta.reasoning_content || delta.reasoning;
+                        if (dr) { ensureTrace(); reasoning += dr; }
+                        if (delta.content) { ensureSkeleton(); reply += delta.content; }
+                        paint(false);
+                    } catch { }
+                }
+            }
+            if (!reply && !reasoning) throw new Error('HTTP 200: Empty response from the server.');
+            paint(true);
+            if (skelDiv) skelDiv.remove();
+            finishReply(reply, reasoning || null);
         } catch (e) { 
             ui.remove();
+            if (skelDiv) skelDiv.remove();
             const c = appendMsg('ai', e.message);
             c.style.color = '#ff6b6b';
         }

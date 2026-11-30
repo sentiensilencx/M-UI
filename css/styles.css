@@ -701,6 +701,22 @@ textarea {
     border-color: var(--text-secondary);
 }
 
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    outline: none;
+    resize: vertical;
+    min-height: 84px;
+}
+
+.form-group textarea:focus {
+    border-color: var(--text-secondary);
+}
+
 /* Fixed Radio Alignment */
 .radio-group {
     display: flex;
