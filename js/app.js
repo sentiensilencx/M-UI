@@ -42,8 +42,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    function openSettings() { settingsModal.style.display = 'flex'; }
-    function closeSettings() { settingsModal.style.display = 'none'; }
+    function openSettings() {
+        settingsModal.classList.remove('closing');
+        settingsModal.style.display = 'flex';
+    }
+
+    function closeSettings() {
+        if (settingsModal.style.display === 'none' || settingsModal.classList.contains('closing')) return;
+        settingsModal.classList.add('closing');
+        setTimeout(() => {
+            settingsModal.classList.remove('closing');
+            settingsModal.style.display = 'none';
+        }, 200);
+    }
 
     get('settings-btn').addEventListener('click', openSettings);
     get('close-settings-btn').addEventListener('click', closeSettings);    get('model-btn').addEventListener('click', openSettings);
