@@ -50,7 +50,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sidebar toggle
     const sidebar = d.querySelector('.sidebar');
-    function toggleSidebar() { sidebar.classList.toggle('hidden'); }
+    function toggleSidebar() {
+        const hidden = sidebar.classList.toggle('hidden');
+        d.body.classList.toggle('sidebar-hidden', hidden);
+    }
     get('sidebar-toggle-btn').addEventListener('click', toggleSidebar);
     get('topbar-toggle-btn').addEventListener('click', toggleSidebar);
     d.addEventListener('keydown', e => {
