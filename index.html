@@ -12,7 +12,12 @@
 <body> 
 
     <aside class="sidebar">
-        <h1 class="brand">Mandela</h1>
+        <div class="brand-row">
+            <h1 class="brand">Mandela</h1>
+            <button class="icon-btn" id="sidebar-toggle-btn" title="Hide sidebar (Ctrl+B)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>
+            </button>
+        </div>
         <button class="new-btn" id="new-chat-btn" title="New chat">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             <span>New</span>
@@ -90,7 +95,6 @@
     <div class="modal-overlay" id="settings-modal">
         <div class="modal settings-dialog">
             <div class="settings-top">
-                <input type="text" id="settings-search" placeholder="Search" autocomplete="off">
                 <button class="close-info-btn" id="close-settings-btn" title="Close">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>

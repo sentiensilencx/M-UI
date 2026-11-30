@@ -53,6 +53,17 @@ select {
     line-height: 1;
 }
 
+.brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sidebar.hidden {
+    display: none;
+}
+
 .new-btn {
     display: flex;
     align-items: center;
@@ -395,24 +406,10 @@ textarea {
 .settings-top {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 12px;
     padding: 16px 24px;
     border-bottom: 1px solid var(--border-color);
-}
-
-#settings-search {
-    flex: 1;
-    background-color: var(--bg-input);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 9px 12px;
-    color: var(--text-primary);
-    outline: none;
-    font-size: 14px;
-}
-
-#settings-search:focus {
-    border-color: var(--text-secondary);
 }
 
 .settings-body {
