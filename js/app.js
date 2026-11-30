@@ -210,16 +210,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const parts = txt.slice(tailStart).split(/(\s+)/);
         const frag = d.createDocumentFragment();
         if (tailStart > 0) frag.appendChild(d.createTextNode(txt.slice(0, tailStart)));
-        let delay = 0, wrapped = 0;
+        let wrapped = 0;
         for (const part of parts) {
             if (!part) continue;
             if (/^\s+$/.test(part) || wrapped >= 12) { frag.appendChild(d.createTextNode(part)); continue; }
             const span = d.createElement('span');
             span.className = 'word-fade';
-            span.style.animationDelay = delay + 'ms';
             span.textContent = part;
             frag.appendChild(span);
-            delay += 30; wrapped++;
+            wrapped++;
         }
         node.parentNode.replaceChild(frag, node);
     }
@@ -276,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const firstUser = currentMsgs.find(m => m.role === 'user');
         const title = (firstUser ? firstUser.content : 'New chat').slice(0, 34);
         const existing = list.find(c => c.id === currentId);
-        if (existing) { existing.title = title; existing.messages = currentMsgs; }
+        if (existing) { existing.messages = currentMsgs; if (!existing.title || existing.title === title) existing.title = title; }
         else list.push({ id: currentId, title: title, messages: currentMsgs });
         saveChats(list);
         renderChatList();
@@ -290,7 +289,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const item = d.createElement('span');
             item.className = 'chat-item' + (c.id === currentId ? ' active' : '');
             item.textContent = c.title;
+            item.dataset.id = c.id;
             item.addEventListener('click', () => openChat(c.id));
+            item.addEventListener('contextmenu', e => {
+                if (e.target.tagName === 'INPUT') return;
+                e.preventDefault();
+                openChatMenu(e.clientX, e.clientY, c.id);
+            });
+            item.addEventListener('dblclick', () => startRename(c.id));
             chatList.appendChild(item);
         });
     }
@@ -305,6 +311,80 @@ document.addEventListener('DOMContentLoaded', () => {
         currentMsgs.forEach(m => appendMsg(m.role, m.content, m.reasoning));
         renderChatList();
     }
+
+    let menuChatId = null;
+
+    function openChatMenu(x, y, id) {
+        menuChatId = id;
+        const menu = get('chat-context-menu');
+        menu.hidden = false;
+        menu.style.left = Math.min(x, window.innerWidth - 160) + 'px';
+        menu.style.top = Math.min(y, window.innerHeight - 110) + 'px';
+    }
+
+    function closeChatMenu() {
+        menuChatId = null;
+        get('chat-context-menu').hidden = true;
+    }
+
+    function deleteChat(id) {
+        if (!confirm('Delete this chat?')) return;
+        saveChats(loadChats().filter(c => c.id !== id));
+        if (currentId === id) {
+            currentId = null;
+            currentMsgs = [];
+            messagesArea.querySelectorAll('.message').forEach(m => m.remove());
+            showGreeting();
+        }
+        renderChatList();
+    }
+
+    function startRename(id) {
+        closeChatMenu();
+        const item = chatList.querySelector('.chat-item[data-id="' + id + '"]');
+        if (!item || item.querySelector('input')) return;
+        const chat = loadChats().find(c => c.id === id);
+        if (!chat) return;
+        const input = d.createElement('input');
+        input.type = 'text';
+        input.value = chat.title;
+        item.textContent = '';
+        item.appendChild(input);
+        input.focus();
+        input.select();
+        let done = false;
+        const commit = (save) => {
+            if (done) return;
+            done = true;
+            const v = input.value.trim();
+            if (save && v) {
+                const list = loadChats();
+                const t = list.find(c => c.id === id);
+                if (t) t.title = v;
+                saveChats(list);
+            }
+            renderChatList();
+        };
+        input.addEventListener('keydown', e => {
+            e.stopPropagation();
+            if (e.key === 'Enter') { e.preventDefault(); commit(true); }
+            else if (e.key === 'Escape') commit(false);
+        });
+        input.addEventListener('click', e => e.stopPropagation());
+        input.addEventListener('blur', () => commit(true));
+    }
+
+    d.addEventListener('click', closeChatMenu);
+    get('rename-chat-btn').addEventListener('click', () => {
+        const id = menuChatId;
+        closeChatMenu();
+        if (id !== null) startRename(id);
+    });
+    get('delete-chat-btn').addEventListener('click', () => {
+        const id = menuChatId;
+        closeChatMenu();
+        if (id !== null) deleteChat(id);
+    });
 
     renderChatList();
 
