@@ -22,12 +22,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const CHATS_KEY = 'm-ui-chats';
     const SETTINGS_KEY = 'm-ui-settings';
 
-    let sUrl = '', sKey = '', sModel = '', sName = '';
+    let sUrl = '', sKey = '', sModel = '', sName = '', aiFont = 'ovo', uiTextFontOn = false;
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
+        if (st.aiFont) aiFont = st.aiFont;
+        uiTextFontOn = !!st.uiTextFont;
         apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName;
     } catch { }
+    const aiFontRadio = d.querySelector(`input[name="ai-font"][value="${aiFont}"]`);
+    if (aiFontRadio) aiFontRadio.checked = true;
+    get('ui-text-font').checked = uiTextFontOn;
+    function applyFonts() {
+        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif" };
+        d.documentElement.style.setProperty('--font-ai', aiMap[aiFont] || aiMap.ovo);
+        d.documentElement.style.setProperty('--font-ui', uiTextFontOn ? "'Finlandica Text', sans-serif" : "'Finlandica', sans-serif");
+    }
+    applyFonts();
     updateGreeting();
     updateModelLabel();
     let currentId = null;
@@ -95,7 +106,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (u && k && m) {
             sUrl = u; sKey = k; sModel = m;
             sName = nameInput.value.trim();
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName }));
+            const chosenFont = d.querySelector('input[name="ai-font"]:checked');
+            aiFont = chosenFont ? chosenFont.value : 'ovo';
+            uiTextFontOn = get('ui-text-font').checked;
+            applyFonts();
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, aiFont: aiFont, uiTextFont: uiTextFontOn }));
             updateGreeting();
             updateModelLabel();
             closeSettings();
@@ -115,6 +130,11 @@ document.addEventListener('DOMContentLoaded', () => {
     get('restart-btn').addEventListener('click', () => {
         sUrl = sKey = sModel = sName = ''; // Zero-Knowledge Flush
         apiKey.value = nameInput.value = '';
+        aiFont = 'ovo'; uiTextFontOn = false;
+        const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
+        if (defaultFontRadio) defaultFontRadio.checked = true;
+        get('ui-text-font').checked = false;
+        applyFonts();
         currentId = null;
         currentMsgs = [];
         localStorage.removeItem(CHATS_KEY);

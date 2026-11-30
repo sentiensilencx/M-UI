@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="mandala.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fenix&family=Finlandica:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fenix&family=Finlandica:wght@400;500;600;700&family=Finlandica+Text:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body> 
@@ -104,6 +104,7 @@
                 <div class="settings-nav" id="settings-nav">
                     <button class="settings-cat active" data-cat="general">General</button>
                     <button class="settings-cat" data-cat="api">API</button>
+                    <button class="settings-cat" data-cat="font">Font</button>
                     <button class="settings-cat" data-cat="about">About</button>
                 </div>
                 <div class="settings-content">
@@ -140,6 +141,23 @@
                         <div class="form-group">
                             <label>API Key</label>
                             <input type="password" id="api-key" placeholder="Enter your API Key..." autocomplete="off">
+                        </div>
+                    </section>
+                    <section class="settings-pane" data-pane="font" hidden>
+                        <h3>Font</h3>
+                        <div class="form-group">
+                            <label>AI messages</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="ai-font" value="fenix"> Fenix</label>
+                                <label><input type="radio" name="ai-font" value="ovo"> Ovo</label>
+                                <label><input type="radio" name="ai-font" value="finlandica-text"> Finlandica Text</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>User messages &amp; UI</label>
+                            <div class="radio-group">
+                                <label><input type="checkbox" id="ui-text-font"> Use Finlandica Text</label>
+                            </div>
                         </div>
                     </section>
                     <section class="settings-pane" data-pane="about" hidden>
