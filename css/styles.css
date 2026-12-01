@@ -663,6 +663,7 @@ body.sidebar-hidden #topbar-toggle-btn {
     background: none;
     padding: 6px 12px;
     font: inherit;
+    font-size: 16px;
     color: var(--text-secondary);
     cursor: pointer;
     text-align: left;
