@@ -2041,15 +2041,16 @@ textarea:focus-visible {
 .input-area { padding-bottom:max(18px,env(safe-area-inset-bottom)); }
 .input-wrapper { border:1px solid rgba(239,238,235,.14); border-radius:15px; background:var(--bg-input); box-shadow:0 8px 28px rgba(0,0,0,.12); transition:border-color 120ms ease,box-shadow 120ms ease; }
 .input-wrapper:focus-within { border-color:rgba(239,238,235,.26); box-shadow:0 0 0 3px rgba(239,238,235,.035); }
-.send-btn:not(:disabled) { background:#26382f; color:#66dfa0; }
-.send-btn:not(:disabled):hover { background:#31483b; color:#8af0b2; }
+.send-btn:not(:disabled) { background:#39d982; color:#102017; }
+.send-btn:not(:disabled):hover { background:#57e796; color:#102017; }
+
 .sidebar-empty { padding:8px 10px; color:var(--text-secondary); font-size:12px; opacity:.68; }
 #sidebar-project-list .chat-item { width:100%; border:0; background:transparent; text-align:left; cursor:pointer; }
 #sidebar-project-list .chat-item:hover,
 #sidebar-project-list .chat-item.active { background:var(--hover-color); color:var(--text-primary); }
 
 [hidden] { display:none !important; }
-.send-btn:disabled { opacity:.72; color:#66dfa0; }
+.send-btn:disabled { background:#173a2a; color:#56866a; opacity:1; }
 
 @media (max-width: 768px) {
     .sidebar { width:200px; }
