@@ -826,8 +826,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function renderSidebarProjects() {
+        const list = loadProjects();
+        get('projects-section').hidden = list.length === 0;
+        const wrap = get('sidebar-project-list');
+        wrap.innerHTML = '';
+        list.forEach(p => {
+            const item = d.createElement('span');
+            item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
+            item.textContent = p.name;
+            item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); showView('projects'); });
+            wrap.appendChild(item);
+        });
+    }
+
     function renderProjects() {
         const list = renderProjectList();
+        renderSidebarProjects();
         const sel = list.find(p => p.id === currentProjectId) || null;
         get('project-create').hidden = !!sel;
         get('project-editor').hidden = !sel;

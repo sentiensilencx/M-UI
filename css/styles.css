@@ -433,6 +433,10 @@ body.sidebar-hidden #topbar-toggle-btn {
     background-color: #2e2e2c;
 }
 
+.send-btn:active:not(:disabled) {
+    transform: scale(0.92);
+}
+
 .send-btn svg {
     width: 15px;
     height: 15px;
@@ -444,6 +448,7 @@ body.sidebar-hidden #topbar-toggle-btn {
     max-width: 100%;
     object-fit: contain;
     flex-shrink: 0;
+    animation: msg-in 0.3s ease;
 }
 
 .message {
@@ -451,6 +456,12 @@ body.sidebar-hidden #topbar-toggle-btn {
     flex-direction: column;
     width: 100%;
     max-width: 765px;
+    animation: msg-in 0.22s ease;
+}
+
+@keyframes msg-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
 }
 
 .ai-message {
@@ -1150,11 +1161,13 @@ textarea {
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    transition: border-color 0.12s ease;
+    transition: border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .artifact-tile:hover {
     border-color: #4a4a48;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 .artifact-thumb {
