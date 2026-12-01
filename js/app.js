@@ -835,17 +835,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderSidebarProjects() {
         const list = loadProjects();
-        get('projects-section').hidden = list.length === 0;
         const wrap = get('sidebar-project-list');
-        wrap.innerHTML = '';
+        wrap.replaceChildren();
+        if (list.length === 0) {
+            const empty = d.createElement('p');
+            empty.className = 'sidebar-empty';
+            empty.textContent = 'No projects yet';
+            wrap.appendChild(empty);
+            return;
+        }
         list.forEach(p => {
-            const item = d.createElement('span');
+            const item = d.createElement('button');
+            item.type = 'button';
             item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
             item.textContent = p.name;
             item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); showView('projects'); });
             wrap.appendChild(item);
         });
     }
+
+    renderSidebarProjects();
 
     function renderProjects() {
         const list = renderProjectList();
