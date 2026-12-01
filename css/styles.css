@@ -961,39 +961,41 @@ textarea {
 }
 
 
-/* Artifacts & Projects dialogs */
-.dialog-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.artifacts-dialog,
-.projects-dialog {
-    width: 860px;
-    height: 560px;
-    max-width: 92%;
-    max-height: 85vh;
-    padding: 0;
+/* Projects & Artifacts views */
+.main-view {
+    flex: 1;
     display: flex;
     flex-direction: column;
+    min-height: 0;
     animation: dialog-in 0.2s ease;
 }
 
-.artifacts-dialog.closing,
-.projects-dialog.closing {
-    animation: dialog-out 0.2s ease forwards;
+.main-view[hidden] {
+    display: none;
 }
 
-.artifacts-body,
-.projects-body {
+.chat-topbar[hidden],
+.messages-area[hidden],
+.input-area[hidden] {
+    display: none;
+}
+
+.view-topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    height: 45px;
+    padding: 0 18px;
+}
+
+.view-layout {
     flex: 1;
     display: flex;
     min-height: 0;
 }
 
-.artifacts-nav,
-.projects-nav {
+.view-nav {
     width: 240px;
     flex-shrink: 0;
     border-right: 1px solid var(--border-color);
@@ -1004,28 +1006,7 @@ textarea {
     gap: 1px;
 }
 
-.new-project-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: transparent;
-    border: 1px dashed var(--border-color);
-    color: var(--text-secondary);
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    cursor: pointer;
-    margin-bottom: 8px;
-    text-align: left;
-    font-family: inherit;
-}
-
-.new-project-btn:hover {
-    color: var(--text-primary);
-    border-color: var(--text-secondary);
-}
-
-.artifacts-view {
+.view-content {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -1034,10 +1015,22 @@ textarea {
     padding: 20px 24px;
 }
 
-.projects-content {
-    flex: 1;
-    overflow-y: auto;
+.view-files {
+    width: 320px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--border-color);
     padding: 20px 24px;
+    overflow-y: auto;
+}
+
+.view-files[hidden] {
+    display: none;
+}
+
+.files-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
 }
 
 .artifacts-empty,
@@ -1065,6 +1058,27 @@ textarea {
 .artifact-bar {
     display: flex;
     gap: 8px;
+}
+
+.new-project-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px dashed var(--border-color);
+    color: var(--text-secondary);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    text-align: left;
+    font-family: inherit;
+}
+
+.new-project-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
 }
 
 .drop-zone {

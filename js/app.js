@@ -166,6 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderChatList();
         updateGreeting();
         updateModelLabel();
+        showView('chat');
         closeSettings();
     });
 
@@ -174,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentMsgs = [];
         messagesArea.querySelectorAll('.message').forEach(m => m.remove());
         showGreeting();
+        showView('chat');
         renderChatList();
     });
 
@@ -211,6 +213,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function scrollBottom(force) {
         const near = messagesArea.scrollHeight - messagesArea.scrollTop - messagesArea.clientHeight < 80;
         if (force || near) messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+
+    function showView(name) {
+        const isChat = name === 'chat';
+        d.querySelector('.chat-topbar').hidden = !isChat;
+        messagesArea.hidden = !isChat;
+        inputArea.hidden = !isChat;
+        get('projects-view').hidden = name !== 'projects';
+        get('artifacts-view').hidden = name !== 'artifacts';
     }
 
     function appendMsg(role, text, reasoning, thinkLabel) {
@@ -459,23 +471,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (viewing) get('artifact-view').textContent = currentArtifact.content;
     }
 
-    function openArtifacts() {
-        currentArtifact = null;
-        renderArtifacts();
-        const m = get('artifacts-modal');
-        m.classList.remove('closing');
-        m.style.display = 'flex';
-    }
-
-    function closeArtifacts() {
-        const m = get('artifacts-modal');
-        if (m.style.display === 'none' || m.style.display === '' || m.classList.contains('closing')) return;
-        m.classList.add('closing');
-        setTimeout(() => { m.classList.remove('closing'); m.style.display = 'none'; }, 200);
-    }
-
-    get('artifacts-nav-btn').addEventListener('click', openArtifacts);
-    get('close-artifacts-btn').addEventListener('click', closeArtifacts);
+    get('artifacts-nav-btn').addEventListener('click', () => { currentArtifact = null; renderArtifacts(); showView('artifacts'); });
+    get('artifacts-back-btn').addEventListener('click', () => showView('chat'));
 
     get('artifact-download-btn').addEventListener('click', () => {
         if (!currentArtifact) return;
@@ -565,6 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sel = list.find(p => p.id === currentProjectId) || null;
         get('projects-empty').hidden = !!sel;
         get('project-editor').hidden = !sel;
+        get('project-files-pane').hidden = !sel;
         if (!sel) return;
         get('project-name').value = sel.name;
         get('project-instructions').value = sel.instructions || '';
@@ -572,22 +570,8 @@ document.addEventListener('DOMContentLoaded', () => {
         get('project-active-btn').textContent = sel.active ? 'Stop using' : 'Use in chat';
     }
 
-    function openProjects() {
-        renderProjects();
-        const m = get('projects-modal');
-        m.classList.remove('closing');
-        m.style.display = 'flex';
-    }
-
-    function closeProjects() {
-        const m = get('projects-modal');
-        if (m.style.display === 'none' || m.style.display === '' || m.classList.contains('closing')) return;
-        m.classList.add('closing');
-        setTimeout(() => { m.classList.remove('closing'); m.style.display = 'none'; }, 200);
-    }
-
-    get('projects-nav-btn').addEventListener('click', openProjects);
-    get('close-projects-btn').addEventListener('click', closeProjects);
+    get('projects-nav-btn').addEventListener('click', () => { renderProjects(); showView('projects'); });
+    get('projects-back-btn').addEventListener('click', () => showView('chat'));
 
     get('new-project-btn').addEventListener('click', () => {
         const list = loadProjects();
