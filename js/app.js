@@ -577,12 +577,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return row;
     }
 
-    function webSearchBox() {
+    function webSearchBox(q, domain) {
         const box = d.createElement('div');
         box.className = 'web-search-box';
         const head = d.createElement('button');
         head.type = 'button';
         head.className = 'web-search-head';
+        head.title = q;
         head.innerHTML = GLOBE_SVG + '<span>Searching the web</span>' + THINK_CHEV;
         const list = d.createElement('div');
         list.className = 'web-search-list';
@@ -591,6 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
             list.hidden = !list.hidden;
             head.classList.toggle('open', !list.hidden);
         });
+        list.appendChild(webSearchRow(q, domain));
         box.appendChild(head);
         box.appendChild(list);
         return box;
@@ -599,14 +601,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderTrace(el, text) {
         el.textContent = '';
         const parts = String(text).split(/\[\[WEB\]\]([\s\S]*?)\[\[\/WEB\]\]/);
-        let box = null;
         parts.forEach((part, i) => {
             if (i % 2 === 1) {
                 const sep = part.indexOf('::');
                 const q = sep === -1 ? part : part.slice(0, sep);
                 const domain = sep === -1 ? '' : part.slice(sep + 2);
-                if (!box) { box = webSearchBox(); el.appendChild(box); }
-                box.querySelector('.web-search-list').appendChild(webSearchRow(q, domain));
+                el.appendChild(webSearchBox(q, domain));
             } else if (part) {
                 const span = d.createElement('span');
                 span.textContent = part;
