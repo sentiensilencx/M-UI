@@ -133,7 +133,12 @@
                 <div class="view-nav" id="artifact-list"></div>
                 <div class="view-content">
                     <p class="artifacts-empty" id="artifacts-empty"><img src="mandala.png" alt="" class="empty-icon">Nothing selected. Ask the AI to build you a file, or pick one on the left.</p>
+                    <div class="artifact-modes" id="artifact-modes" hidden>
+                        <button class="mode-btn active" id="artifact-code-btn" type="button">Code</button>
+                        <button class="mode-btn" id="artifact-preview-btn" type="button">Preview</button>
+                    </div>
                     <pre id="artifact-view" hidden></pre>
+                    <iframe id="artifact-frame" hidden title="Artifact preview"></iframe>
                     <div class="artifact-bar" id="artifact-bar" hidden>
                         <button class="save-btn" id="artifact-download-btn" type="button">Download</button>
                         <button class="flush-btn" id="artifact-delete-btn" type="button">Delete</button>

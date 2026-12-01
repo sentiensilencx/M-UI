@@ -450,28 +450,38 @@ document.addEventListener('DOMContentLoaded', () => {
     // ARTIFACTS & PROJECTS
     const ARTIFACTS_KEY = 'm-ui-artifacts';
     const PROJECTS_KEY = 'm-ui-projects';
-    const ARTIFACT_RULE = 'When you produce a complete file the user will want to keep (a program, a script, or a document), wrap the whole file in a fenced code block whose info line starts with artifact:name= followed by a filename with the right extension (for example artifact:name=report.md or artifact:name=script.py). One artifact block per file, with the full file contents inside and no placeholders. Do not use it for short snippets.';
+    const ARTIFACT_RULE = 'When you produce a complete file the user will want to keep (a program, a script, a web page, or a document), put the whole file in one fenced code block and label it: the info line right after the three backticks must start with artifact:name= followed by a filename with the right extension. Example:\n\n```artifact:name=index.html\n<!DOCTYPE html>\n<html>...full file...\n</html>\n```\n\nOne labelled block per file, with the full file contents inside and no placeholders, and no language word before the label. Do not use it for short snippets.';
     const TOOL_DEFS = [{ type: 'function', function: { name: 'read_project_file', description: 'Read the full text contents of one file from the active project. Use this whenever you need to look inside a file the user added to the project.', parameters: { type: 'object', properties: { name: { type: 'string', description: 'The exact file name, e.g. notes.md' } }, required: ['name'] } } }];
 
     function loadArts() { try { return JSON.parse(localStorage.getItem(ARTIFACTS_KEY)) || []; } catch { return []; } }
     function saveArts(list) { localStorage.setItem(ARTIFACTS_KEY, JSON.stringify(list)); }
 
     function extractArtifacts(reply) {
-        const re = /```[ \t]*artifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
+        const found = [];
         let m;
-        while ((m = re.exec(reply)) !== null) {
-            const name = m[1].trim();
-            const content = m[2];
-            if (!name || !content.trim()) continue;
-            const list = loadArts();
-            const existing = list.find(a => a.name === name);
-            if (existing) { existing.content = content; existing.ts = Date.now(); }
-            else list.push({ id: Date.now(), name: name, content: content, ts: Date.now() });
-            saveArts(list);
+        const reTag = /```[ \t]*(?:[a-zA-Z0-9+#._-]+[ \t]+)?artifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
+        while ((m = reTag.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2] });
+        const reInner = /```[ \t]*[a-zA-Z0-9+#._-]*[ \t]*\r?\nartifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
+        while ((m = reInner.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2] });
+        if (!found.length) {
+            const reHtml = /```[ \t]*[a-zA-Z0-9+#._-]*[ \t]*\r?\n(<!DOCTYPE\s*html[\s\S]*?)```/gi;
+            while ((m = reHtml.exec(reply)) !== null) {
+                const t = m[1].match(/<title>([^<]*)<\/title>/i);
+                found.push({ name: ((t && t[1].trim()) || 'page') + '.html', content: m[1] });
+            }
         }
+        found.forEach((a, i) => {
+            if (!a.name || !a.content.trim()) return;
+            const list = loadArts();
+            const existing = list.find(x => x.name === a.name);
+            if (existing) { existing.content = a.content; existing.ts = Date.now(); }
+            else list.push({ id: Date.now() + i, name: a.name, content: a.content, ts: Date.now() });
+            saveArts(list);
+        });
     }
 
     let currentArtifact = null;
+    let artifactMode = 'code';
 
     function renderArtifacts() {
         const list = loadArts();
@@ -487,10 +497,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const viewing = !!currentArtifact;
         get('artifacts-empty').hidden = viewing;
-        get('artifact-view').hidden = !viewing;
         get('artifact-bar').hidden = !viewing;
-        if (viewing) get('artifact-view').textContent = currentArtifact.content;
+        const isHtml = viewing && (/\.(html?|svg)$/i.test(currentArtifact.name) || /^\s*(<!DOCTYPE\s*html|<html[\s>])/i.test(currentArtifact.content));
+        get('artifact-modes').hidden = !isHtml;
+        if (!viewing) { get('artifact-view').hidden = true; get('artifact-frame').hidden = true; return; }
+        get('artifact-view').textContent = currentArtifact.content;
+        if (isHtml) setArtifactMode('code');
+        else { get('artifact-frame').hidden = true; get('artifact-view').hidden = false; }
     }
+
+    function setArtifactMode(mode) {
+        artifactMode = mode;
+        get('artifact-code-btn').classList.toggle('active', mode === 'code');
+        get('artifact-preview-btn').classList.toggle('active', mode === 'preview');
+        const frame = get('artifact-frame');
+        if (mode === 'preview' && currentArtifact) {
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
+            frame.srcdoc = currentArtifact.content;
+            frame.hidden = false;
+            get('artifact-view').hidden = true;
+        } else {
+            frame.hidden = true;
+            frame.removeAttribute('srcdoc');
+            if (currentArtifact) get('artifact-view').hidden = false;
+        }
+    }
+
+    get('artifact-code-btn').addEventListener('click', () => setArtifactMode('code'));
+    get('artifact-preview-btn').addEventListener('click', () => setArtifactMode('preview'));
 
     get('artifacts-nav-btn').addEventListener('click', () => { currentArtifact = null; renderArtifacts(); showView('artifacts'); });
     get('artifacts-back-btn').addEventListener('click', () => showView('chat'));
