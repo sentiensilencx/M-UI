@@ -103,7 +103,7 @@
                 </button>
             </header>
             <div class="panel-resizer" id="panel-resizer"></div>
-            <div class="artifact-panel-body">
+            <div class="artifact-panel-body" id="artifact-panel-body">
                 <div id="panel-rendered" hidden></div>
                 <pre id="panel-raw" hidden></pre>
                 <iframe id="panel-frame" hidden title="Artifact preview"></iframe>
@@ -124,24 +124,23 @@
                 <div class="view-content">
                     <p class="projects-empty" id="projects-empty"><img src="mandala.png" alt="" class="empty-icon">Pick a project on the left, or create a new one.</p>
                     <div id="project-editor" hidden>
-                        <div class="form-group">
-                            <label>Name</label>
-                            <input type="text" id="project-name" placeholder="Project name" autocomplete="off">
-                        </div>
-                        <div class="form-group">
-                            <label>Project instructions</label>
-                            <textarea id="project-instructions" rows="3" placeholder="Only for this project, e.g. We are building a Python command-line tool..."></textarea>
+                        <div class="project-head">
+                            <input type="text" id="project-name" class="project-title" placeholder="Project name" autocomplete="off">
+                            <div class="project-instructions-box">
+                                <label>Project instructions</label>
+                                <textarea id="project-instructions" rows="6" placeholder="Tell the AI how to behave in this project..."></textarea>
+                            </div>
                         </div>
                         <div class="project-actions">
                             <button class="save-btn" id="project-active-btn" type="button">Use in chat</button>
                             <button class="flush-btn" id="project-delete-btn" type="button">Delete</button>
                         </div>
+                        <div class="project-files-inline">
+                            <label class="files-label">Add files for this project</label>
+                            <div class="drop-zone" id="project-drop">Drop files here, or click to browse<input type="file" id="project-file-input" class="hidden-file-input" multiple></div>
+                            <div class="project-file-list" id="project-file-list"></div>
+                        </div>
                     </div>
-                </div>
-                <div class="view-files" id="project-files-pane" hidden>
-                    <label class="files-label">Files</label>
-                    <div class="drop-zone" id="project-drop">Drop files here, or click to browse<input type="file" id="project-file-input" class="hidden-file-input" multiple></div>
-                    <div class="project-file-list" id="project-file-list"></div>
                 </div>
             </div>
         </section>
@@ -173,6 +172,7 @@
 
     </main>
 
+    <button id="ask-mandela-btn" hidden>Ask Mandela</button>
     <div id="chat-context-menu" hidden>
         <button id="rename-chat-btn" type="button">Rename</button>
         <button id="delete-chat-btn" type="button">Delete</button>

@@ -595,6 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setPanelMode('preview');
         const panel = get('artifact-panel');
         panel.classList.remove('fs');
+        d.body.classList.remove('panel-fs');
         get('panel-full-btn').innerHTML = PANEL_MAX;
         get('panel-full-btn').title = 'Full screen';
         panel.hidden = false;
@@ -632,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const panel = get('artifact-panel');
         const on = panel.classList.toggle('fs');
         panel.style.width = '';
+        d.body.classList.toggle('panel-fs', on);
         get('panel-full-btn').innerHTML = on ? PANEL_MIN : PANEL_MAX;
         get('panel-full-btn').title = on ? 'Exit full screen' : 'Full screen';
     });
@@ -644,6 +646,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const panel = get('artifact-panel');
         if (panel.classList.contains('fs')) {
             panel.classList.remove('fs');
+            d.body.classList.remove('panel-fs');
             get('panel-full-btn').innerHTML = PANEL_MAX;
             get('panel-full-btn').title = 'Full screen';
         }
@@ -652,6 +655,31 @@ document.addEventListener('DOMContentLoaded', () => {
         panel.style.width = width + 'px';
     });
     d.addEventListener('mouseup', () => { panelDrag = false; });
+
+    const askBtn = get('ask-mandela-btn');
+    const hideAskBtn = () => { askBtn.hidden = true; };
+    d.addEventListener('mouseup', e => {
+        if (askBtn.contains(e.target)) return;
+        setTimeout(() => {
+            const panel = get('artifact-panel');
+            const sel = window.getSelection();
+            if (panel.hidden || !sel || sel.isCollapsed || sel.toString().trim().length < 2 || !get('artifact-panel-body').contains(sel.anchorNode)) { hideAskBtn(); return; }
+            const rect = sel.getRangeAt(0).getBoundingClientRect();
+            askBtn.hidden = false;
+            askBtn.style.left = Math.max(8, Math.min(rect.left + rect.width / 2 - 60, window.innerWidth - 136)) + 'px';
+            askBtn.style.top = (rect.bottom + 6) + 'px';
+        }, 0);
+    });
+    get('artifact-panel-body').addEventListener('scroll', hideAskBtn);
+    askBtn.addEventListener('click', () => {
+        const sel = (window.getSelection() || { toString: () => '' }).toString().trim();
+        hideAskBtn();
+        if (!sel) return;
+        const name = panelArtifact ? panelArtifact.name : '';
+        const quote = sel.length > 300 ? sel.slice(0, 300) + '...' : sel;
+        chatInput.value = 'Regarding "' + quote + '"' + (name ? ' (from ' + name + ')' : '') + ': ';
+        chatInput.focus();
+    });
     get('panel-close-btn').addEventListener('click', closeArtifactPanel);
 
     get('artifact-download-btn').addEventListener('click', () => {
@@ -736,7 +764,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const sel = list.find(p => p.id === currentProjectId) || null;
         get('projects-empty').hidden = !!sel;
         get('project-editor').hidden = !sel;
-        get('project-files-pane').hidden = !sel;
         if (!sel) return;
         get('project-name').value = sel.name;
         get('project-instructions').value = sel.instructions || '';

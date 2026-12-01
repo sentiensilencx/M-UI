@@ -315,6 +315,10 @@ select {
     display: none;
 }
 
+body.panel-fs .chat-column {
+    display: none;
+}
+
 .chat-topbar {
     display: flex;
     align-items: center;
@@ -1183,6 +1187,56 @@ textarea {
     display: none;
 }
 
+#ask-mandela-btn {
+    position: fixed;
+    z-index: 90;
+    background-color: #343434;
+    color: #f0efec;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    transition: background-color 0.12s ease;
+}
+
+#ask-mandela-btn:hover {
+    background-color: #3f3f3f;
+}
+
+#ask-mandela-btn[hidden] {
+    display: none;
+}
+
+.project-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 16px;
+}
+
+#project-name.project-title {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: var(--font-ai, 'Ovo', serif);
+    font-size: 26px;
+    color: var(--text-primary);
+}
+
+.project-instructions-box {
+    width: 42%;
+    flex-shrink: 0;
+}
+
+.project-files-inline {
+    margin-top: 18px;
+}
+
 .artifact-panel-topbar {
     display: flex;
     align-items: center;
@@ -1213,6 +1267,28 @@ textarea {
     font-size: 18px;
     color: var(--text-primary);
     line-height: 1.6;
+    text-align: left;
+}
+
+#panel-rendered h1,
+#panel-rendered h2,
+#panel-rendered h3 {
+    margin: 18px 0 8px;
+    line-height: 1.3;
+}
+
+#panel-rendered p {
+    margin: 0 0 12px;
+}
+
+#panel-rendered ul,
+#panel-rendered ol {
+    margin: 0 0 12px;
+    padding-left: 22px;
+}
+
+#panel-rendered li {
+    margin: 0 0 4px;
 }
 
 #panel-raw {
