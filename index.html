@@ -67,12 +67,6 @@
                     <img class="greeting-icon" src="mandala.png" alt="">
                     <span id="greeting-name">Hi, there!</span>
                 </div>
-                <div class="greeting-hints">
-                    <button class="hint-chip" type="button">Explain a concept</button>
-                    <button class="hint-chip" type="button">Help me study</button>
-                    <button class="hint-chip" type="button">Brainstorm ideas</button>
-                    <button class="hint-chip" type="button">Write a web page</button>
-                </div>
             </div>
         </div>
 
@@ -94,6 +88,7 @@
                     </button>
                 </div>
             </div>
+            <div id="model-menu" hidden></div>
             <div class="file-preview" id="file-preview" style="display: none;">
                 <span id="file-name">filename.txt</span>
                 <button class="icon-btn remove-file-btn" id="remove-file-btn">
@@ -245,6 +240,7 @@
         <div class="modal settings-dialog">
             <div class="settings-top">
                 <button class="save-btn" id="start-session-btn" style="display: none;">Apply</button>
+                <p class="settings-error" id="settings-error" hidden></p>
                 <button class="close-info-btn" id="close-settings-btn" title="Close">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
@@ -298,6 +294,10 @@
                         <div class="form-group">
                             <label>API Key</label>
                             <input type="password" id="api-key" placeholder="Enter your API Key..." autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Brave Search API key (optional, powers web search)</label>
+                            <input type="password" id="brave-key" placeholder="Paste your Brave Search API key..." autocomplete="off">
                         </div>
                     </section>
                     <section class="settings-pane" data-pane="font" hidden>

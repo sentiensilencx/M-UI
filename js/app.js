@@ -23,17 +23,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const SETTINGS_KEY = 'm-ui-settings';
     const instructInput = get('ai-instructions');
     const sysInput = get('sys-prompt');
+    const braveInput = get('brave-key');
 
-    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
+    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', sBrave = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
         sInstruct = st.instructions || '';
         sSys = st.sys || '';
+        sBrave = st.brave || '';
         if (st.aiFont) aiFont = st.aiFont;
         if (st.uiFont) uiFont = st.uiFont; else if (st.uiTextFont) uiFont = 'finlandica-text';
         if (st.thinkFont) thinkFont = st.thinkFont;
-        apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName;
+        apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName; braveInput.value = sBrave;
     } catch { }
     instructInput.value = sInstruct;
     sysInput.value = sSys;
@@ -86,14 +88,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     restoreProvider();
 
+    const settingsError = get('settings-error');
+    function showSettingsError(text) {
+        settingsError.textContent = text;
+        settingsError.hidden = false;
+    }
+    function hideSettingsError() { settingsError.hidden = true; }
+
     function openSettings() {
         settingsModal.classList.remove('closing');
         settingsModal.style.display = 'flex';
         startBtn.style.display = 'none';
+        hideSettingsError();
     }
 
-    const markDirty = () => { startBtn.style.display = 'inline-flex'; };
-    [apiUrl, apiModel, apiKey, nameInput, instructInput, sysInput].forEach(el => el.addEventListener('input', markDirty));
+    const markDirty = () => { startBtn.style.display = 'inline-flex'; hideSettingsError(); };
+    [apiUrl, apiModel, apiKey, nameInput, instructInput, sysInput, braveInput].forEach(el => el.addEventListener('input', markDirty));
     d.querySelectorAll('input[name="api-provider"], input[name="ai-font"], input[name="ui-font"], input[name="think-font"]').forEach(el => el.addEventListener('change', markDirty));
 
     function closeSettings() {
@@ -106,7 +116,68 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     get('settings-btn').addEventListener('click', openSettings);
-    get('close-settings-btn').addEventListener('click', closeSettings);    get('model-btn').addEventListener('click', openSettings);
+    get('close-settings-btn').addEventListener('click', closeSettings);
+
+    // MODEL PICKER
+    const modelMenu = get('model-menu');
+    function closeModelMenu() { modelMenu.hidden = true; }
+    function positionModelMenu() {
+        const r = get('model-btn').getBoundingClientRect();
+        modelMenu.style.left = Math.max(8, r.left) + 'px';
+        modelMenu.style.bottom = (d.documentElement.clientHeight - r.top + 8) + 'px';
+    }
+    get('model-btn').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!modelMenu.hidden) { closeModelMenu(); return; }
+        positionModelMenu();
+        modelMenu.textContent = '';
+        const loading = d.createElement('button');
+        loading.type = 'button';
+        loading.disabled = true;
+        loading.textContent = 'Loading models\u2026';
+        modelMenu.appendChild(loading);
+        modelMenu.hidden = false;
+        let list = [];
+        try {
+            const res = await fetch(sUrl.replace(/\/+$/, '') + '/models', { headers: sKey ? { 'Authorization': 'Bearer ' + sKey } : {} });
+            if (res.ok) {
+                const j = await res.json();
+                list = (j.data || j.models || []).map(x => typeof x === 'string' ? x : x.id).filter(Boolean);
+            }
+        } catch { }
+        if (modelMenu.hidden) return;
+        modelMenu.textContent = '';
+        if (!list.length) {
+            const err = d.createElement('button');
+            err.type = 'button';
+            err.disabled = true;
+            err.textContent = 'No models found \u2014 check URL/key in Settings.';
+            modelMenu.appendChild(err);
+            return;
+        }
+        if (sModel && !list.includes(sModel)) list.unshift(sModel);
+        list.forEach(id => {
+            const b = d.createElement('button');
+            b.type = 'button';
+            b.textContent = id;
+            b.title = id;
+            if (id === sModel) b.classList.add('current');
+            b.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                sModel = id;
+                modelName.textContent = id;
+                apiModel.value = id;
+                try {
+                    const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+                    st.model = id;
+                    localStorage.setItem(SETTINGS_KEY, JSON.stringify(st));
+                } catch { }
+                closeModelMenu();
+            });
+            modelMenu.appendChild(b);
+        });
+    });
+    modelMenu.addEventListener('click', e => e.stopPropagation());
 
     // Sidebar toggle
     const sidebar = d.querySelector('.sidebar');
@@ -138,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sName = nameInput.value.trim();
             sInstruct = instructInput.value.trim();
             sSys = sysInput.value.trim();
+            sBrave = braveInput.value.trim();
             const chosenFont = d.querySelector('input[name="ai-font"]:checked');
             aiFont = chosenFont ? chosenFont.value : 'ovo';
             const uiChoice = d.querySelector('input[name="ui-font"]:checked');
@@ -145,10 +217,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const thinkChoice = d.querySelector('input[name="think-font"]:checked');
             thinkFont = thinkChoice ? thinkChoice.value : 'finlandica';
             applyFonts();
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, sys: sSys, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, sys: sSys, brave: sBrave, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
             updateGreeting();
             updateModelLabel();
             startBtn.style.display = 'none';
+            hideSettingsError();
             closeSettings();
         }
         else {
@@ -156,12 +229,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!u) missing.push('API URL');
             if (!k) missing.push('API Key');
             if (!m) missing.push('Model');
-            alert('Please provide: ' + missing.join(', ') + '.');
+            showSettingsError('Please provide: ' + missing.join(', ') + '.');
         }
     });
 
     function updateGreeting() {
-        greetingName.textContent = sName ? `Hi, ${sName}!` : 'Hi, there!';
+        greetingName.textContent = presetMessage();
     }
 
     function updateModelLabel() {
@@ -170,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. CONTROLS
     get('restart-btn').addEventListener('click', () => {
-        sUrl = sKey = sModel = sName = sInstruct = sSys = ''; // Zero-Knowledge Flush
+        sUrl = sKey = sModel = sName = sInstruct = sSys = sBrave = ''; // Zero-Knowledge Flush
         apiKey.value = nameInput.value = instructInput.value = sysInput.value = '';
         aiFont = 'ovo'; uiFont = 'finlandica'; thinkFont = 'finlandica';
         const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
@@ -210,7 +283,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSendState();
     chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleMsg(); } });
     get('send-btn').addEventListener('click', () => handleMsg());
-    d.querySelectorAll('.hint-chip').forEach(chip => chip.addEventListener('click', () => { chatInput.value = chip.textContent; chatInput.focus(); updateSendState(); }));
 
     attachBtn.addEventListener('click', () => fileUpload.click());
     fileUpload.addEventListener('change', function() {
@@ -258,20 +330,15 @@ document.addEventListener('DOMContentLoaded', () => {
         get('artifacts-nav-btn').classList.toggle('active', name === 'artifacts');
     }
 
-    const promptStarters = {
-        'Explain a concept': 'Explain this concept: ',
-        'Help me study': 'Help me study this topic: ',
-        'Brainstorm ideas': 'Brainstorm ideas for: ',
-        'Write a web page': 'Help me write a web page for: '
-    };
-    d.querySelectorAll('.hint-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-            chatInput.value = promptStarters[chip.textContent.trim()] || '';
-            chatInput.focus();
-            chatInput.dispatchEvent(new Event('input', { bubbles: true }));
-            updateSendState();
-        });
-    });
+    function presetMessage() {
+        const h = new Date().getHours();
+        if (h < 6) return 'Hello, night owl.';
+        if (h < 12) return 'Mandela and Chai time?';
+        if (h < 18) return "Let's noodle";
+        if (h < 22) return sName ? 'Good evening, ' + sName : 'Good evening.';
+        return 'Late working?';
+    }
+    setInterval(updateGreeting, 60000);
 
 
     function appendMsg(role, text, reasoning, thinkLabel) {
@@ -285,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (reasoning) {
                 const wrap = d.createElement('div'); wrap.className = 'thinking-block';
                 const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.innerHTML = (thinkLabel || 'Thinking') + ' ' + THINK_CHEV;
-                const trace = d.createElement('div'); trace.className = 'thinking-trace'; trace.hidden = true; trace.textContent = reasoning;
+                const trace = d.createElement('div'); trace.className = 'thinking-trace'; trace.hidden = true; renderTrace(trace, reasoning);
                 head.addEventListener('click', () => { trace.hidden = !trace.hidden; head.classList.toggle('open', !trace.hidden); });
                 wrap.appendChild(head); wrap.appendChild(trace);
                 c.appendChild(wrap);
@@ -462,9 +529,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (confirmResolve) { confirmResolve(v); confirmResolve = null; }
     }
 
-    d.addEventListener('click', closeChatMenu);
+    d.addEventListener('click', () => { closeChatMenu(); closeModelMenu(); });
     d.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !get('confirm-modal').hidden) settleConfirm(false);
+        if (e.key === 'Escape') {
+            closeModelMenu();
+            if (!get('confirm-modal').hidden) settleConfirm(false);
+        }
     });
     get('confirm-ok-btn').addEventListener('click', () => settleConfirm(true));
     get('confirm-cancel-btn').addEventListener('click', () => settleConfirm(false));
@@ -488,9 +558,90 @@ document.addEventListener('DOMContentLoaded', () => {
     const PROJECT_FILE_TOOL = { type: 'function', function: { name: 'read_project_file', description: 'Read the full text contents of one file from the active project. Use this whenever you need to look inside a file the user added to the project.', parameters: { type: 'object', properties: { name: { type: 'string', description: 'The exact file name, e.g. notes.md' } }, required: ['name'] } } };
     const WEB_SEARCH_TOOL = { type: 'function', function: { name: 'web_search', description: 'Search the web. Returns short text snippets with source URLs. Use this whenever the answer may depend on recent events, current facts, or anything outside your own knowledge.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'The search query' } }, required: ['query'] } } };
 
+    const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 4 5.8 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.8-4-9s1.4-6.3 4-9z"/></svg>';
+    function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } }
+
+    function webSearchRow(q, domain) {
+        const row = d.createElement(domain ? 'a' : 'div');
+        row.className = 'web-search-row';
+        row.title = domain || q;
+        if (domain) {
+            row.href = 'https://' + domain;
+            row.target = '_blank';
+            row.rel = 'noopener noreferrer';
+        }
+        const img = d.createElement('img');
+        img.src = 'https://icons.duckduckgo.com/ip3/' + domain + '.ico';
+        img.alt = '';
+        img.addEventListener('error', () => {
+            const fb = d.createElement('span');
+            fb.className = 'web-search-fallback';
+            fb.innerHTML = GLOBE_SVG;
+            img.replaceWith(fb);
+        });
+        const label = d.createElement('span');
+        label.textContent = q;
+        row.appendChild(img);
+        row.appendChild(label);
+        return row;
+    }
+
+    function webSearchBox(q, domain) {
+        const box = d.createElement('div');
+        box.className = 'web-search-box';
+        const head = d.createElement('button');
+        head.type = 'button';
+        head.className = 'web-search-head';
+        head.title = q;
+        head.innerHTML = GLOBE_SVG + '<span>Searching the web</span>' + THINK_CHEV;
+        const list = d.createElement('div');
+        list.className = 'web-search-list';
+        list.hidden = true;
+        head.addEventListener('click', () => {
+            list.hidden = !list.hidden;
+            head.classList.toggle('open', !list.hidden);
+        });
+        list.appendChild(webSearchRow(q, domain));
+        box.appendChild(head);
+        box.appendChild(list);
+        return box;
+    }
+
+    function renderTrace(el, text) {
+        el.textContent = '';
+        const parts = String(text).split(/\[\[WEB\]\]([\s\S]*?)\[\[\/WEB\]\]/);
+        parts.forEach((part, i) => {
+            if (i % 2 === 1) {
+                const sep = part.indexOf('::');
+                const q = sep === -1 ? part : part.slice(0, sep);
+                const domain = sep === -1 ? '' : part.slice(sep + 2);
+                el.appendChild(webSearchBox(q, domain));
+            } else if (part) {
+                const prevBox = el.lastElementChild && el.lastElementChild.classList.contains('web-search-box');
+                if (prevBox && !part.trim()) return;
+                const span = d.createElement('span');
+                span.textContent = part;
+                el.appendChild(span);
+            }
+        });
+    }
+
     async function doWebSearch(query) {
         const enc = encodeURIComponent(query || '');
         const out = [];
+        let braveDomain = '';
+        if (sBrave) {
+            try {
+                const br = await fetch('https://api.search.brave.com/res/v1/web/search?q=' + enc + '&count=5', { headers: { 'Accept': 'application/json', 'X-Subscription-Token': sBrave } });
+                if (br.ok) {
+                    const bj = await br.json();
+                    ((bj.web && bj.web.results) || []).slice(0, 5).forEach(x => {
+                        if (!braveDomain && x.url) braveDomain = hostOf(x.url);
+                        if (out.length < 10) out.push('- ' + (x.title || '') + ' - ' + (x.description || '') + ' (source: ' + (x.url || '') + ')');
+                    });
+                }
+            } catch { }
+        }
         const ddg = fetch('https://api.duckduckgo.com/?q=' + enc + '&format=json&no_html=1&skip_disambig=1').then(r => r.json()).catch(() => null);
         const wiki = fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + enc + '&format=json&origin=*&srlimit=5').then(r => r.json()).catch(() => null);
         const [dg, wk] = await Promise.all([ddg, wiki]);
@@ -507,7 +658,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (out.length < 10) out.push('- Wikipedia: ' + x.title + ' - ' + String(x.snippet || '').replace(/<[^>]+>/g, '') + ' (source: https://en.wikipedia.org/?curid=' + x.pageid + ')');
             });
         }
-        return out.length ? ('Web search results for "' + query + '":' + String.fromCharCode(10) + out.join(String.fromCharCode(10))) : ('No results found for "' + query + '".');
+        let domain = 'en.wikipedia.org';
+        if (braveDomain) domain = braveDomain;
+        else if (dg && dg.AbstractURL) domain = hostOf(dg.AbstractURL);
+        else if (dg && dg.RelatedTopics && dg.RelatedTopics.length && dg.RelatedTopics[0].FirstURL) domain = hostOf(dg.RelatedTopics[0].FirstURL);
+        return {
+            domain: domain,
+            content: out.length ? ('Web search results for "' + query + '":' + String.fromCharCode(10) + out.join(String.fromCharCode(10))) : ('No results found for "' + query + '".')
+        };
     }
 
     function loadArts() { try { return JSON.parse(localStorage.getItem(ARTIFACTS_KEY)) || []; } catch { return []; } }
@@ -1097,7 +1255,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const now = Date.now();
                 if (!force && now - lastPaint < 40) return;
                 lastPaint = now;
-                if (reasoning && traceEl) traceEl.textContent = reasoning;
+                if (reasoning && traceEl) renderTrace(traceEl, reasoning);
                 if (reply && bodyEl) {
                     const b = lastBoundary(reply, paintedTo);
                     if (b > paintedTo) {
@@ -1111,9 +1269,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 scrollBottom(false);
             };
             let toolsDropped = false;
+            const searchedQueries = new Set();
             while (true) {
                 rounds++;
-                if (rounds > 6) throw new Error('The AI made too many tool calls in one reply.');
+                if (rounds > 6) toolsDropped = true;
                 const bodyObj = { model: sModel, stream: true, messages: history };
                 if (!toolsDropped) {
                     const defs = [WEB_SEARCH_TOOL];
@@ -1196,8 +1355,22 @@ document.addEventListener('DOMContentLoaded', () => {
                         let content;
                         if (tc.name === 'web_search') {
                             const q = typeof args.query === 'string' ? args.query : '';
-                            if (q) { ensureTrace(); reasoning += (reasoning ? String.fromCharCode(10) : '') + '[web search] ' + q; paint(true); }
-                            content = await doWebSearch(q);
+                            if (q) {
+                                ensureTrace();
+                                const marker = '[[WEB]]' + q + '[[/WEB]]';
+                                reasoning += (reasoning ? String.fromCharCode(10) : '') + marker;
+                                paint(true);
+                                if (searchedQueries.has(q)) content = 'You already searched for "' + q + '". Use the earlier results, or answer with what you have.';
+                                else {
+                                    searchedQueries.add(q);
+                                    const r = await doWebSearch(q);
+                                    content = r.content;
+                                    const newMarker = '[[WEB]]' + q + '::' + (r.domain || '') + '[[/WEB]]';
+                                    const mi = reasoning.lastIndexOf(marker);
+                                    if (mi !== -1) reasoning = reasoning.slice(0, mi) + newMarker + reasoning.slice(mi + marker.length);
+                                    paint(true);
+                                }
+                            } else content = 'No search query was provided.';
                         } else {
                             const want = typeof args.name === 'string' ? args.name : '';
                             const f = proj && proj.files ? proj.files.find(x => x.name === want) : null;
