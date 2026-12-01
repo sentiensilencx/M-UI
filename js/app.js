@@ -492,16 +492,58 @@ document.addEventListener('DOMContentLoaded', () => {
     const WEB_SEARCH_TOOL = { type: 'function', function: { name: 'web_search', description: 'Search the web. Returns short text snippets with source URLs. Use this whenever the answer may depend on recent events, current facts, or anything outside your own knowledge.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'The search query' } }, required: ['query'] } } };
 
     const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 4 5.8 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.8-4-9s1.4-6.3 4-9z"/></svg>';
+    function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } }
+
+    function webSearchRow(q, domain) {
+        const row = d.createElement('div');
+        row.className = 'web-search-row';
+        row.title = domain || q;
+        const img = d.createElement('img');
+        img.src = 'https://icons.duckduckgo.com/ip3/' + domain + '.ico';
+        img.alt = '';
+        img.addEventListener('error', () => {
+            const fb = d.createElement('span');
+            fb.className = 'web-search-fallback';
+            fb.innerHTML = GLOBE_SVG;
+            img.replaceWith(fb);
+        });
+        const label = d.createElement('span');
+        label.textContent = q;
+        row.appendChild(img);
+        row.appendChild(label);
+        return row;
+    }
+
+    function webSearchBox() {
+        const box = d.createElement('div');
+        box.className = 'web-search-box';
+        const head = d.createElement('button');
+        head.type = 'button';
+        head.className = 'web-search-head';
+        head.innerHTML = GLOBE_SVG + '<span>Surfing the web</span>' + THINK_CHEV;
+        const list = d.createElement('div');
+        list.className = 'web-search-list';
+        list.hidden = true;
+        head.addEventListener('click', () => {
+            list.hidden = !list.hidden;
+            head.classList.toggle('open', !list.hidden);
+        });
+        box.appendChild(head);
+        box.appendChild(list);
+        return box;
+    }
+
     function renderTrace(el, text) {
         el.textContent = '';
         const parts = String(text).split(/\[\[WEB\]\]([\s\S]*?)\[\[\/WEB\]\]/);
+        let box = null;
         parts.forEach((part, i) => {
             if (i % 2 === 1) {
-                const pill = d.createElement('span');
-                pill.className = 'web-search-pill';
-                pill.title = part;
-                pill.innerHTML = GLOBE_SVG + '<span>Surfing the web</span>';
-                el.appendChild(pill);
+                const sep = part.indexOf('::');
+                const q = sep === -1 ? part : part.slice(0, sep);
+                const domain = sep === -1 ? '' : part.slice(sep + 2);
+                if (!box) { box = webSearchBox(); el.appendChild(box); }
+                box.querySelector('.web-search-list').appendChild(webSearchRow(q, domain));
             } else if (part) {
                 const span = d.createElement('span');
                 span.textContent = part;
@@ -513,12 +555,14 @@ document.addEventListener('DOMContentLoaded', () => {
     async function doWebSearch(query) {
         const enc = encodeURIComponent(query || '');
         const out = [];
+        let braveDomain = '';
         if (sBrave) {
             try {
                 const br = await fetch('https://api.search.brave.com/res/v1/web/search?q=' + enc + '&count=5', { headers: { 'Accept': 'application/json', 'X-Subscription-Token': sBrave } });
                 if (br.ok) {
                     const bj = await br.json();
                     ((bj.web && bj.web.results) || []).slice(0, 5).forEach(x => {
+                        if (!braveDomain && x.url) braveDomain = hostOf(x.url);
                         if (out.length < 10) out.push('- ' + (x.title || '') + ' - ' + (x.description || '') + ' (source: ' + (x.url || '') + ')');
                     });
                 }
@@ -540,7 +584,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (out.length < 10) out.push('- Wikipedia: ' + x.title + ' - ' + String(x.snippet || '').replace(/<[^>]+>/g, '') + ' (source: https://en.wikipedia.org/?curid=' + x.pageid + ')');
             });
         }
-        return out.length ? ('Web search results for "' + query + '":' + String.fromCharCode(10) + out.join(String.fromCharCode(10))) : ('No results found for "' + query + '".');
+        let domain = 'en.wikipedia.org';
+        if (braveDomain) domain = braveDomain;
+        else if (dg && dg.AbstractURL) domain = hostOf(dg.AbstractURL);
+        else if (dg && dg.RelatedTopics && dg.RelatedTopics.length && dg.RelatedTopics[0].FirstURL) domain = hostOf(dg.RelatedTopics[0].FirstURL);
+        return {
+            domain: domain,
+            content: out.length ? ('Web search results for "' + query + '":' + String.fromCharCode(10) + out.join(String.fromCharCode(10))) : ('No results found for "' + query + '".')
+        };
     }
 
     function loadArts() { try { return JSON.parse(localStorage.getItem(ARTIFACTS_KEY)) || []; } catch { return []; } }
@@ -1232,10 +1283,19 @@ document.addEventListener('DOMContentLoaded', () => {
                             const q = typeof args.query === 'string' ? args.query : '';
                             if (q) {
                                 ensureTrace();
-                                reasoning += (reasoning ? String.fromCharCode(10) : '') + '[[WEB]]' + q + '[[/WEB]]';
+                                const marker = '[[WEB]]' + q + '[[/WEB]]';
+                                reasoning += (reasoning ? String.fromCharCode(10) : '') + marker;
                                 paint(true);
                                 if (searchedQueries.has(q)) content = 'You already searched for "' + q + '". Use the earlier results, or answer with what you have.';
-                                else { searchedQueries.add(q); content = await doWebSearch(q); }
+                                else {
+                                    searchedQueries.add(q);
+                                    const r = await doWebSearch(q);
+                                    content = r.content;
+                                    const newMarker = '[[WEB]]' + q + '::' + (r.domain || '') + '[[/WEB]]';
+                                    const mi = reasoning.lastIndexOf(marker);
+                                    if (mi !== -1) reasoning = reasoning.slice(0, mi) + newMarker + reasoning.slice(mi + marker.length);
+                                    paint(true);
+                                }
                             } else content = 'No search query was provided.';
                         } else {
                             const want = typeof args.name === 'string' ? args.name : '';
