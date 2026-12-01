@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return -1;
     }
 
-    function appendMsg(role, text, reasoning) {
+    function appendMsg(role, text, reasoning, thinkLabel) {
         const g = d.querySelector('.greeting');
         if (g && g.style.display !== 'none') { g.style.display = 'none'; }
 
@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (role === 'ai') {
             if (reasoning) {
                 const wrap = d.createElement('div'); wrap.className = 'thinking-block';
-                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.textContent = 'Thinking';
+                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.textContent = thinkLabel || 'Thinking';
                 const trace = d.createElement('div'); trace.className = 'thinking-trace'; trace.hidden = true; trace.textContent = reasoning;
                 head.addEventListener('click', () => { trace.hidden = !trace.hidden; });
                 wrap.appendChild(head); wrap.appendChild(trace);
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (g && g.style.display !== 'none') { g.style.display = 'none'; }
         const div = d.createElement('div'), c = d.createElement('div');
         div.className = 'message ai-message'; c.className = 'thinking-indicator';
-        c.textContent = 'Thinking';
+        c.textContent = thinkWord;
         div.appendChild(c); messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
         return div;
     }
@@ -373,6 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let busy = false;
+    let thinkWord = 'Thinking';
     let confirmResolve = null;
 
     function askConfirm(text) {
@@ -420,7 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     function finishReply(reply, reasoning) {
-        appendMsg('ai', reply, reasoning);
+        appendMsg('ai', reply, reasoning, thinkWord);
         currentMsgs.push({ role: 'ai', content: reply, reasoning: reasoning });
         saveCurrent();
     }
@@ -444,6 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function sendToAI(p) {
+        thinkWord = ['Mulling', 'Pondering', 'Untangling', 'Processing'][Math.floor(Math.random() * 4)];
         const ui = showThinking();
         if (!sUrl || !sKey) {
             ui.remove();
@@ -499,7 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ensureSkeleton();
                 if (traceEl) return;
                 const wrapEl = d.createElement('div'); wrapEl.className = 'thinking-block';
-                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.textContent = 'Thinking';
+                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle glimmer'; head.textContent = thinkWord;
                 traceEl = d.createElement('div'); traceEl.className = 'thinking-trace'; traceEl.hidden = true;
                 head.addEventListener('click', () => { traceEl.hidden = !traceEl.hidden; });
                 wrapEl.appendChild(head); wrapEl.appendChild(traceEl);

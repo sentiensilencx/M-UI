@@ -529,6 +529,15 @@ body.sidebar-hidden #topbar-toggle-btn {
     color: var(--text-primary);
 }
 
+.thinking-toggle.glimmer {
+    background: linear-gradient(90deg, #5a5a58 0%, #dddddd 50%, #5a5a58 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: thinking-glimmer 1.8s linear infinite;
+}
+
 .thinking-trace {
     margin-top: 8px;
     padding: 10px 12px;
