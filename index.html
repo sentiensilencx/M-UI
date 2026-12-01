@@ -24,11 +24,11 @@
             <span>New</span>
         </button>
         <nav class="side-nav">
-            <span class="side-item">
+            <span class="side-item" id="projects-nav-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
                 Projects
             </span>
-            <span class="side-item">
+            <span class="side-item" id="artifacts-nav-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V4M8.5 7.5L12 4l3.5 3.5"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
                 Artifacts
             </span>
@@ -83,7 +83,79 @@
                 </button>
             </div>
         </div>
+        <section class="main-view" id="projects-view" hidden>
+            <header class="view-topbar">
+                <button class="icon-btn" id="projects-back-btn" title="Back to chat">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <span class="chat-title">Projects</span>
+            </header>
+            <div class="view-layout">
+                <div class="view-nav">
+                    <button class="new-project-btn" id="new-project-btn" type="button">New project</button>
+                    <div class="chat-list" id="project-list"></div>
+                </div>
+                <div class="view-content">
+                    <p class="projects-empty" id="projects-empty">Pick a project on the left, or create a new one.</p>
+                    <div id="project-editor" hidden>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="project-name" placeholder="Project name" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Project instructions</label>
+                            <textarea id="project-instructions" rows="3" placeholder="Only for this project, e.g. We are building a Python command-line tool..."></textarea>
+                        </div>
+                        <div class="project-actions">
+                            <button class="save-btn" id="project-active-btn" type="button">Use in chat</button>
+                            <button class="flush-btn" id="project-delete-btn" type="button">Delete</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="view-files" id="project-files-pane" hidden>
+                    <label class="files-label">Files</label>
+                    <div class="drop-zone" id="project-drop">Drop files here, or click to browse<input type="file" id="project-file-input" class="hidden-file-input" multiple></div>
+                    <div class="project-file-list" id="project-file-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="main-view" id="artifacts-view" hidden>
+            <header class="view-topbar">
+                <button class="icon-btn" id="artifacts-back-btn" title="Back to chat">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <span class="chat-title">Artifacts</span>
+            </header>
+            <div class="view-layout">
+                <div class="view-nav" id="artifact-list"></div>
+                <div class="view-content">
+                    <p class="artifacts-empty" id="artifacts-empty">Nothing selected. Ask the AI to build you a file, or pick one on the left.</p>
+                    <pre id="artifact-view" hidden></pre>
+                    <div class="artifact-bar" id="artifact-bar" hidden>
+                        <button class="save-btn" id="artifact-download-btn" type="button">Download</button>
+                        <button class="flush-btn" id="artifact-delete-btn" type="button">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
+
+    <div id="chat-context-menu" hidden>
+        <button id="rename-chat-btn" type="button">Rename</button>
+        <button id="delete-chat-btn" type="button">Delete</button>
+    </div>
+
+    <div id="confirm-modal" hidden>
+        <div class="confirm-box">
+            <p id="confirm-text">Are you sure?</p>
+            <div class="confirm-actions">
+                <button id="confirm-cancel-btn" type="button">Cancel</button>
+                <button id="confirm-ok-btn" type="button">Delete</button>
+            </div>
+        </div>
+    </div>
 
     <div class="ghost-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="#dddddd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -96,6 +168,7 @@
     <div class="modal-overlay" id="settings-modal">
         <div class="modal settings-dialog">
             <div class="settings-top">
+                <button class="save-btn" id="start-session-btn" style="display: none;">Apply</button>
                 <button class="close-info-btn" id="close-settings-btn" title="Close">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
@@ -113,6 +186,10 @@
                         <div class="form-group">
                             <label>Your name</label>
                             <input type="text" id="user-name" placeholder="Shown in the greeting" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>AI instructions</label>
+                            <textarea id="ai-instructions" rows="3" placeholder="How should the AI talk? e.g. Be brief and formal..."></textarea>
                         </div>
                         <div class="form-group">
                             <label>Session</label>
@@ -156,7 +233,15 @@
                         <div class="form-group">
                             <label>User messages &amp; UI</label>
                             <div class="radio-group">
-                                <label><input type="checkbox" id="ui-text-font"> Use Finlandica Text</label>
+                                <label><input type="radio" name="ui-font" value="finlandica" checked> Finlandica</label>
+                                <label><input type="radio" name="ui-font" value="finlandica-text"> Finlandica Text</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Thinking trace</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="think-font" value="finlandica" checked> Finlandica</label>
+                                <label><input type="radio" name="think-font" value="finlandica-text"> Finlandica Text</label>
                             </div>
                         </div>
                     </section>
@@ -184,9 +269,6 @@
                         </p>
                     </section>
                 </div>
-            </div>
-            <div class="settings-footer">
-                <button class="save-btn" id="start-session-btn">Apply</button>
             </div>
         </div>
     </div>
