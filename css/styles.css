@@ -684,6 +684,14 @@ body.sidebar-hidden #topbar-toggle-btn {
     transform: rotate(90deg);
 }
 
+.web-search-head:hover {
+    background-color: var(--hover-color);
+}
+
+.web-search-head {
+    transition: background-color 120ms ease;
+}
+
 .web-search-list {
     display: flex;
     flex-direction: column;
