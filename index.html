@@ -133,28 +133,85 @@
                     <div class="chat-list" id="project-list"></div>
                 </div>
                 <div class="view-content">
-                    <p class="projects-empty" id="projects-empty"><img src="mandala.png" alt="" class="empty-icon">Pick a project on the left, or create a new one.</p>
+                    <div class="project-create" id="project-create">
+                        <h2 class="project-create-title">New project</h2>
+                        <p class="project-create-sub">Keep one topic in one place</p>
+                        <div class="project-create-folders">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            <button class="project-create-folder" id="project-create-btn" type="button" title="Create project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></button>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <input type="text" id="project-create-name" class="project-create-input" placeholder="Give it a name" autocomplete="off">
+                    </div>
                     <div id="project-editor" hidden>
-                        <div class="project-head">
-                            <input type="text" id="project-name" class="project-title" placeholder="Project name" autocomplete="off">
-                            <div class="project-instructions-box">
-                                <label>Project instructions</label>
-                                <textarea id="project-instructions" rows="6" placeholder="Tell the AI how to behave in this project..."></textarea>
+                        <div class="project-open-layout">
+                            <div class="project-rail">
+                                <span class="project-rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+                                <input type="text" id="project-name" class="project-title" placeholder="Project name" autocomplete="off">
+                                <div class="project-rail-note">
+                                    <span class="project-rail-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="13" y1="9" x2="13.01" y2="9"/><line x1="17" y1="9" x2="17.01" y2="9"/></svg></span>
+                                    <p>Shared context across all chats in this project. Mandela keeps your instructions and files in mind.</p>
+                                </div>
+                                <div class="project-rail-actions">
+                                    <button class="save-btn" id="project-active-btn" type="button">Use in chat</button>
+                                    <button class="flush-btn" id="project-delete-btn" type="button">Delete</button>
+                                </div>
                             </div>
-                        </div>
-                        <div class="project-actions">
-                            <button class="save-btn" id="project-active-btn" type="button">Use in chat</button>
-                            <button class="flush-btn" id="project-delete-btn" type="button">Delete</button>
-                        </div>
-                        <div class="project-files-inline">
-                            <label class="files-label">Add files for this project</label>
-                            <div class="drop-zone" id="project-drop">Drop files here, or click to browse<input type="file" id="project-file-input" class="hidden-file-input" multiple></div>
-                            <div class="project-file-list" id="project-file-list"></div>
+                            <div class="project-chat-col">
+                                <div class="project-composer">
+                                    <input type="text" id="project-chat-input" placeholder="Start chatting..." autocomplete="off">
+                                    <button class="icon-btn" id="project-chat-go" title="Start chatting">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="project-side-col">
+                                <div class="project-side-box">
+                                    <div class="project-side-head">
+                                        <span>Instructions</span>
+                                        <button class="icon-btn" id="project-instructions-toggle" title="Add instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                                    </div>
+                                    <p class="project-side-hint" id="project-instructions-hint">Add instructions so Mandela can answer according to your preferences.</p>
+                                    <textarea id="project-instructions" rows="8" hidden placeholder="Tell the AI how to behave in this project..."></textarea>
+                                </div>
+                                <div class="project-side-box" id="project-drop">
+                                    <div class="project-side-head">
+                                        <span>Files</span>
+                                        <button class="icon-btn" id="project-files-add" title="Add files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                                    </div>
+                                    <p class="project-side-hint">Added files are referenced and managed by Mandela across all project chats.</p>
+                                    <div class="project-file-list" id="project-file-list"></div>
+                                    <input type="file" id="project-file-input" class="hidden-file-input" multiple>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
+
+        <div class="modal-overlay" id="artifact-modal" style="display: none;">
+            <div class="modal artifact-modal">
+                <div class="settings-top artifact-modal-top">
+                    <span class="artifact-modal-title" id="artifact-modal-title"></span>
+                    <div class="panel-modes">
+                        <button class="mode-btn active" id="artifact-modal-preview-btn" type="button">Preview</button>
+                        <button class="mode-btn" id="artifact-modal-raw-btn" type="button">Raw</button>
+                    </div>
+                    <button class="save-btn" id="artifact-modal-download-btn" type="button">Download</button>
+                    <button class="close-info-btn" id="artifact-modal-close-btn" title="Close">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <div class="artifact-modal-body">
+                    <div id="artifact-modal-rendered"></div>
+                    <pre id="artifact-modal-raw" hidden></pre>
+                    <iframe id="artifact-modal-frame" hidden title="Artifact preview"></iframe>
+                </div>
+            </div>
+        </div>
 
         <section class="main-view" id="artifacts-view" hidden>
             <header class="view-topbar">

@@ -582,9 +582,58 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         actions.appendChild(dl); actions.appendChild(del);
         tile.appendChild(thumb); tile.appendChild(info); tile.appendChild(actions);
-        tile.addEventListener('click', () => openArtifactPanel({ name: a.name, content: a.content }));
+        tile.addEventListener('click', () => openArtifactModal({ name: a.name, content: a.content }));
         return tile;
     }
+
+    let modalArtifact = null;
+    function openArtifactModal(a) {
+        modalArtifact = a;
+        get('artifact-modal-title').textContent = a.name;
+        get('artifact-modal-preview-btn').classList.add('active');
+        get('artifact-modal-raw-btn').classList.remove('active');
+        setArtifactModalMode('preview');
+        const modal = get('artifact-modal');
+        modal.classList.remove('closing');
+        modal.style.display = 'flex';
+    }
+    function closeArtifactModal() {
+        const modal = get('artifact-modal');
+        if (modal.style.display === 'none' || modal.classList.contains('closing')) return;
+        modal.classList.add('closing');
+        setTimeout(() => {
+            modal.classList.remove('closing');
+            modal.style.display = 'none';
+            get('artifact-modal-frame').removeAttribute('srcdoc');
+            modalArtifact = null;
+        }, 200);
+    }
+    function setArtifactModalMode(mode) {
+        if (!modalArtifact) return;
+        get('artifact-modal-preview-btn').classList.toggle('active', mode === 'preview');
+        get('artifact-modal-raw-btn').classList.toggle('active', mode === 'raw');
+        const isHtml = isHtmlArtifact(modalArtifact);
+        const raw = get('artifact-modal-raw'), rendered = get('artifact-modal-rendered'), frame = get('artifact-modal-frame');
+        raw.textContent = modalArtifact.content;
+        if (mode === 'raw') { raw.hidden = false; rendered.hidden = true; frame.hidden = true; return; }
+        raw.hidden = true;
+        if (isHtml) {
+            rendered.hidden = true;
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
+            frame.srcdoc = modalArtifact.content;
+            frame.hidden = false;
+        } else {
+            frame.hidden = true;
+            rendered.hidden = false;
+            renderMarkdown(rendered, modalArtifact.content);
+        }
+    }
+    get('artifact-modal-preview-btn').addEventListener('click', () => setArtifactModalMode('preview'));
+    get('artifact-modal-raw-btn').addEventListener('click', () => setArtifactModalMode('raw'));
+    get('artifact-modal-close-btn').addEventListener('click', closeArtifactModal);
+    get('artifact-modal-download-btn').addEventListener('click', () => {
+        if (modalArtifact) downloadArtifact(modalArtifact.name, modalArtifact.content);
+    });
 
     get('artifacts-nav-btn').addEventListener('click', () => { renderArtifacts(); showView('artifacts'); });
     get('artifacts-back-btn').addEventListener('click', () => showView('chat'));
@@ -781,8 +830,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProjects() {
         const list = renderProjectList();
         const sel = list.find(p => p.id === currentProjectId) || null;
-        get('projects-empty').hidden = !!sel;
+        get('project-create').hidden = !!sel;
         get('project-editor').hidden = !sel;
+        get('project-chat-input').placeholder = sel ? "Start chatting in '" + sel.name + "'..." : 'Start chatting...';
+        get('project-instructions-hint').hidden = !!(sel && sel.instructions);
         if (!sel) return;
         get('project-name').value = sel.name;
         get('project-instructions').value = sel.instructions || '';
@@ -793,12 +844,21 @@ document.addEventListener('DOMContentLoaded', () => {
     get('projects-nav-btn').addEventListener('click', () => { renderProjects(); showView('projects'); });
     get('projects-back-btn').addEventListener('click', () => showView('chat'));
 
-    get('new-project-btn').addEventListener('click', () => {
+    function createProjectFromInput() {
+        const name = get('project-create-name').value.trim() || 'Untitled project';
         const list = loadProjects();
-        const p = { id: Date.now(), name: 'Untitled project', instructions: '', files: [], active: false };
+        const p = { id: Date.now(), name: name, instructions: '', files: [], active: false };
         list.push(p);
         saveProjects(list);
+        get('project-create-name').value = '';
         currentProjectId = p.id;
+        renderProjects();
+    }
+    get('project-create-btn').addEventListener('click', createProjectFromInput);
+    get('project-create-name').addEventListener('keydown', e => { if (e.key === 'Enter') createProjectFromInput(); });
+
+    get('new-project-btn').addEventListener('click', () => {
+        currentProjectId = null;
         renderProjects();
     });
 
@@ -832,6 +892,33 @@ document.addEventListener('DOMContentLoaded', () => {
         saveProjects(list);
         renderProjects();
     });
+
+    function startProjectChat() {
+        const txt = get('project-chat-input').value.trim();
+        if (!txt) return;
+        get('project-chat-input').value = '';
+        const list = loadProjects();
+        const p = list.find(p => p.id === currentProjectId);
+        if (p && !p.active) {
+            list.forEach(q => { q.active = q.id === p.id; });
+            saveProjects(list);
+        }
+        showView('chat');
+        chatInput.value = txt;
+        chatInput.focus();
+        updateSendState();
+        handleMsg();
+    }
+    get('project-chat-go').addEventListener('click', startProjectChat);
+    get('project-chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') startProjectChat(); });
+
+    get('project-instructions-toggle').addEventListener('click', () => {
+        const ta = get('project-instructions');
+        ta.hidden = !ta.hidden;
+        if (!ta.hidden) ta.focus();
+    });
+
+    get('project-files-add').addEventListener('click', e => { e.stopPropagation(); get('project-file-input').click(); });
 
     get('project-delete-btn').addEventListener('click', async () => {
         if (currentProjectId === null) return;

@@ -1112,8 +1112,7 @@ textarea {
     letter-spacing: 0.08em;
 }
 
-.artifacts-empty,
-.projects-empty {
+.artifacts-empty {
     margin: auto;
     text-align: center;
     color: var(--text-secondary);
@@ -1130,7 +1129,7 @@ textarea {
 
 .gallery-heading {
     font-family: 'Ovo', serif;
-    font-size: 20px;
+    font-size: 32px;
     font-weight: 400;
     color: var(--text-primary);
     margin: 0 0 18px;
@@ -1239,6 +1238,71 @@ textarea {
 .tile-btn svg {
     width: 14px;
     height: 14px;
+}
+
+.artifact-modal {
+    width: 960px;
+    height: 640px;
+    max-width: 92%;
+    max-height: 85vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    animation: dialog-in 0.2s ease;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
+.artifact-modal.closing {
+    animation: dialog-out 0.2s ease forwards;
+}
+
+.artifact-modal-top {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.artifact-modal-title {
+    font-family: 'Ovo', serif;
+    font-size: 18px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.artifact-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 18px 40px;
+}
+
+#artifact-modal-rendered {
+    max-width: 760px;
+    margin: 0 auto;
+    font-family: var(--font-ai, 'Ovo', serif);
+    font-size: 18px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    text-align: left;
+}
+
+#artifact-modal-raw {
+    max-width: 760px;
+    margin: 0 auto;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-primary);
+}
+
+#artifact-modal-frame {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: #ffffff;
 }
 
 /* Artifact card in chat */
@@ -1375,31 +1439,232 @@ textarea {
     display: none;
 }
 
-.project-head {
+.project-create {
+    margin: auto;
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+}
+
+.project-create-title {
+    font-family: 'Ovo', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.project-create-sub {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+.project-create-folders {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 26px;
+    color: var(--text-secondary);
+}
+
+.project-create-folders > svg {
+    width: 20px;
+    height: 20px;
+    opacity: 0.45;
+}
+
+.project-create-folder {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.project-create-folder svg {
+    width: 56px;
+    height: 56px;
+}
+
+.project-create-folder:hover {
+    transform: translateY(-2px);
+    background-color: var(--hover-color);
+}
+
+.project-create-input {
+    margin-top: 24px;
+    width: 320px;
+    max-width: 90%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-primary);
+}
+
+.project-create-input:focus {
+    outline: none;
+    border-color: var(--text-secondary);
+}
+
+.project-open-layout {
+    flex: 1;
+    display: flex;
     gap: 24px;
-    margin-bottom: 16px;
+    min-height: 0;
+}
+
+.project-rail {
+    width: 220px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.project-rail-icon {
+    color: var(--text-secondary);
+    display: flex;
+}
+
+.project-rail-icon svg {
+    width: 28px;
+    height: 28px;
 }
 
 #project-name.project-title {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     background: transparent;
     border: none;
     padding: 0;
     font-family: var(--font-ai, 'Ovo', serif);
-    font-size: 26px;
+    font-size: 20px;
     color: var(--text-primary);
 }
 
-.project-instructions-box {
-    width: 42%;
+.project-rail-note {
+    display: flex;
+    gap: 8px;
+    color: var(--text-secondary);
+}
+
+.project-rail-chat {
+    display: flex;
     flex-shrink: 0;
 }
 
-.project-files-inline {
-    margin-top: 18px;
+.project-rail-chat svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+}
+
+.project-rail-note p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.project-rail-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+}
+
+.project-chat-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.project-composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.project-composer input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.project-composer input:focus {
+    outline: none;
+}
+
+.project-composer .icon-btn {
+    color: var(--text-primary);
+}
+
+.project-side-col {
+    width: 300px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+}
+
+.project-side-box {
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.project-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.project-side-hint {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.project-side-box textarea {
+    width: 100%;
+    margin-top: 10px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-primary);
+    resize: vertical;
+}
+
+.project-side-box textarea:focus {
+    outline: none;
+    border-color: var(--text-secondary);
 }
 
 .artifact-panel-topbar {
@@ -1523,22 +1788,6 @@ textarea {
     border-color: var(--text-secondary);
 }
 
-.drop-zone {
-    border: 1px dashed var(--border-hairline);
-    border-radius: 8px;
-    padding: 18px;
-    text-align: center;
-    color: var(--text-secondary);
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.drop-zone:hover,
-.drop-zone.dragover {
-    border-color: var(--text-secondary);
-    color: var(--text-primary);
-}
-
 .project-file-list {
     display: flex;
     flex-direction: column;
@@ -1576,12 +1825,6 @@ textarea {
 
 .file-x:hover {
     color: var(--text-primary);
-}
-
-.project-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
 }
 
 /* Palette cohesion & micro-interactions */
@@ -1652,7 +1895,6 @@ textarea:focus-visible {
 .confirm-actions button,
 .new-project-btn,
 .file-x,
-.drop-zone,
 .thinking-toggle {
     transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
