@@ -419,8 +419,18 @@ body.sidebar-hidden #topbar-toggle-btn {
     transition: background-color 0.12s ease;
 }
 
+.send-btn:disabled {
+    background-color: #2e2e2c;
+    color: #6b6a66;
+    cursor: default;
+}
+
 .send-btn:hover {
     background-color: #d8d7d0;
+}
+
+.send-btn:disabled:hover {
+    background-color: #2e2e2c;
 }
 
 .send-btn svg {
@@ -1110,20 +1120,125 @@ textarea {
     font-size: 14px;
 }
 
-#artifact-view {
+.gallery-wrap {
     flex: 1;
-    margin: 0 0 12px;
-    background-color: #161615;
-    border: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 32px;
+    overflow-y: auto;
+}
+
+.gallery-heading {
+    font-family: 'Ovo', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin: 0 0 18px;
+}
+
+.artifact-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    align-content: start;
+}
+
+.artifact-tile {
+    border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 12px 14px;
+    background-color: #1b1b1a;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.12s ease;
+}
+
+.artifact-tile:hover {
+    border-color: #4a4a48;
+}
+
+.artifact-thumb {
+    height: 130px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: #ffffff;
+    overflow: hidden;
+}
+
+.artifact-thumb iframe {
+    width: 200%;
+    height: 200%;
+    border: none;
+    transform: scale(0.5);
+    transform-origin: 0 0;
+    pointer-events: none;
+    background-color: #ffffff;
+}
+
+.artifact-thumb-md {
+    padding: 10px 12px;
+    color: #3a3a38;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow: hidden;
+    height: 100%;
+}
+
+.artifact-thumb-md > :first-child { margin-top: 0; }
+.artifact-thumb-md h1, .artifact-thumb-md h2, .artifact-thumb-md h3 { font-size: 12px; margin: 4px 0; }
+.artifact-thumb-md p, .artifact-thumb-md ul, .artifact-thumb-md ol, .artifact-thumb-md pre { margin: 4px 0; }
+
+.artifact-thumb pre {
+    margin: 0;
+    padding: 10px 12px;
+    color: #3a3a38;
     font-family: 'Courier New', monospace;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 11px;
+    line-height: 1.45;
+    height: 100%;
+    overflow: hidden;
     white-space: pre-wrap;
     word-break: break-word;
+}
+
+.artifact-tile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px 4px;
+    min-width: 0;
+}
+
+.artifact-tile-name {
+    font-size: 13px;
     color: var(--text-primary);
-    overflow: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.artifact-tile-meta {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.artifact-tile-actions {
+    display: flex;
+    gap: 2px;
+    padding: 2px 6px 6px;
+}
+
+.tile-btn {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+}
+
+.tile-btn svg {
+    width: 14px;
+    height: 14px;
 }
 
 /* Artifact card in chat */
@@ -1364,12 +1479,6 @@ textarea {
     background-color: #ffffff;
 }
 
-.artifact-modes {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 10px;
-}
-
 .mode-btn {
     background: transparent;
     border: 1px solid var(--border-color);
@@ -1391,20 +1500,6 @@ textarea {
     background-color: #343434;
     border-color: #343434;
     color: #f0efec;
-}
-
-#artifact-frame {
-    flex: 1;
-    width: 100%;
-    margin: 0 0 12px;
-    background-color: #ffffff;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-}
-
-.artifact-bar {
-    display: flex;
-    gap: 8px;
 }
 
 .new-project-btn {

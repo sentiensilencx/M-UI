@@ -81,12 +81,12 @@
                 <textarea id="chat-input" placeholder="How can I help you today?" rows="1"></textarea>
                 
                 <div class="input-right">
-                    <button class="send-btn" id="send-btn" title="Send message">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                    </button>
                     <button class="model-btn" id="model-btn" title="Model settings">
                         <span id="model-name">Model</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <button class="send-btn" id="send-btn" title="Send message">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                     </button>
                 </div>
             </div>
@@ -163,21 +163,10 @@
                 </button>
                 <span class="chat-title">Artifacts</span>
             </header>
-            <div class="view-layout">
-                <div class="view-nav" id="artifact-list"></div>
-                <div class="view-content">
-                    <p class="artifacts-empty" id="artifacts-empty"><img src="mandala.png" alt="" class="empty-icon">Nothing selected. Ask the AI to build you a file, or pick one on the left.</p>
-                    <div class="artifact-modes" id="artifact-modes" hidden>
-                        <button class="mode-btn active" id="artifact-code-btn" type="button">Code</button>
-                        <button class="mode-btn" id="artifact-preview-btn" type="button">Preview</button>
-                    </div>
-                    <pre id="artifact-view" hidden></pre>
-                    <iframe id="artifact-frame" hidden title="Artifact preview"></iframe>
-                    <div class="artifact-bar" id="artifact-bar" hidden>
-                        <button class="save-btn" id="artifact-download-btn" type="button">Download</button>
-                        <button class="flush-btn" id="artifact-delete-btn" type="button">Delete</button>
-                    </div>
-                </div>
+            <div class="gallery-wrap">
+                <h2 class="gallery-heading">Artifacts</h2>
+                <p class="artifacts-empty" id="artifacts-empty" hidden><img src="mandala.png" alt="" class="empty-icon">Nothing here yet. Ask the AI to build you a file, and it will appear here.</p>
+                <div class="artifact-gallery" id="artifact-list"></div>
             </div>
         </section>
 

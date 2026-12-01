@@ -203,16 +203,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 3. INPUT & FILE HANDLING
-    chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; });
+    function updateSendState() {
+        get('send-btn').disabled = !chatInput.value.trim() && !fileUpload.files.length;
+    }
+    chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; updateSendState(); });
+    updateSendState();
     chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleMsg(); } });
     get('send-btn').addEventListener('click', () => handleMsg());
-    d.querySelectorAll('.hint-chip').forEach(chip => chip.addEventListener('click', () => { chatInput.value = chip.textContent; chatInput.focus(); }));
+    d.querySelectorAll('.hint-chip').forEach(chip => chip.addEventListener('click', () => { chatInput.value = chip.textContent; chatInput.focus(); updateSendState(); }));
 
     attachBtn.addEventListener('click', () => fileUpload.click());
     fileUpload.addEventListener('change', function() {
         if (this.files.length > 0) { get('file-name').textContent = this.files[0].name; get('file-preview').style.display = 'inline-flex'; }
+        updateSendState();
     });
-    get('remove-file-btn').addEventListener('click', () => { fileUpload.value = ''; get('file-preview').style.display = 'none'; });
+    get('remove-file-btn').addEventListener('click', () => { fileUpload.value = ''; get('file-preview').style.display = 'none'; updateSendState(); });
 
     // 4. UI RENDERING
     function showGreeting() {
@@ -511,53 +516,77 @@ document.addEventListener('DOMContentLoaded', () => {
         return segs;
     }
 
-    let currentArtifact = null;
-    let artifactMode = 'code';
+    function isHtmlArtifact(a) {
+        return /\.(html?|svg)$/i.test(a.name) || /^\s*(<!DOCTYPE\s*html|<html[\s>])/i.test(a.content);
+    }
+
+    function isMdArtifact(a) {
+        return /\.(md|markdown)$/i.test(a.name);
+    }
 
     function renderArtifacts() {
         const list = loadArts();
-        if (currentArtifact && !list.find(a => a.id === currentArtifact.id)) currentArtifact = null;
-        const nav = get('artifact-list');
-        nav.innerHTML = '';
-        list.forEach(a => {
-            const item = d.createElement('span');
-            item.className = 'chat-item' + (currentArtifact && currentArtifact.id === a.id ? ' active' : '');
-            item.textContent = a.name;
-            item.addEventListener('click', () => { currentArtifact = a; renderArtifacts(); });
-            nav.appendChild(item);
-        });
-        const viewing = !!currentArtifact;
-        get('artifacts-empty').hidden = viewing;
-        get('artifact-bar').hidden = !viewing;
-        const isHtml = viewing && (/\.(html?|svg)$/i.test(currentArtifact.name) || /^\s*(<!DOCTYPE\s*html|<html[\s>])/i.test(currentArtifact.content));
-        get('artifact-modes').hidden = !isHtml;
-        if (!viewing) { get('artifact-view').hidden = true; get('artifact-frame').hidden = true; return; }
-        get('artifact-view').textContent = currentArtifact.content;
-        if (isHtml) setArtifactMode('code');
-        else { get('artifact-frame').hidden = true; get('artifact-view').hidden = false; }
+        const grid = get('artifact-list');
+        grid.innerHTML = '';
+        get('artifacts-empty').hidden = list.length > 0;
+        list.forEach(a => grid.appendChild(artifactTile(a)));
     }
 
-    function setArtifactMode(mode) {
-        artifactMode = mode;
-        get('artifact-code-btn').classList.toggle('active', mode === 'code');
-        get('artifact-preview-btn').classList.toggle('active', mode === 'preview');
-        const frame = get('artifact-frame');
-        if (mode === 'preview' && currentArtifact) {
-            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
-            frame.srcdoc = currentArtifact.content;
-            frame.hidden = false;
-            get('artifact-view').hidden = true;
+    function artifactTile(a) {
+        const tile = d.createElement('div');
+        tile.className = 'artifact-tile';
+        const thumb = d.createElement('div');
+        thumb.className = 'artifact-thumb';
+        if (isHtmlArtifact(a)) {
+            const frame = d.createElement('iframe');
+            frame.setAttribute('sandbox', '');
+            frame.setAttribute('scrolling', 'no');
+            frame.title = a.name;
+            frame.srcdoc = a.content;
+            thumb.appendChild(frame);
+        } else if (isMdArtifact(a)) {
+            const rendered = d.createElement('div');
+            rendered.className = 'artifact-thumb-md';
+            renderMarkdown(rendered, a.content);
+            thumb.appendChild(rendered);
         } else {
-            frame.hidden = true;
-            frame.removeAttribute('srcdoc');
-            if (currentArtifact) get('artifact-view').hidden = false;
+            const pre = d.createElement('pre');
+            pre.textContent = a.content;
+            thumb.appendChild(pre);
         }
+        const info = d.createElement('div');
+        info.className = 'artifact-tile-info';
+        const name = d.createElement('span');
+        name.className = 'artifact-tile-name';
+        name.textContent = a.name;
+        name.title = a.name;
+        const ext = (a.name.split('.').pop() || '').toLowerCase();
+        const meta = d.createElement('span');
+        meta.className = 'artifact-tile-meta';
+        meta.textContent = ext ? ext.toUpperCase() : 'FILE';
+        info.appendChild(name); info.appendChild(meta);
+        const actions = d.createElement('div');
+        actions.className = 'artifact-tile-actions';
+        const dl = d.createElement('button');
+        dl.type = 'button'; dl.className = 'icon-btn tile-btn'; dl.title = 'Download';
+        dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        dl.addEventListener('click', e => { e.stopPropagation(); downloadArtifact(a.name, a.content); });
+        const del = d.createElement('button');
+        del.type = 'button'; del.className = 'icon-btn tile-btn'; del.title = 'Delete';
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+        del.addEventListener('click', async e => {
+            e.stopPropagation();
+            if (!(await askConfirm('Delete this artifact?'))) return;
+            saveArts(loadArts().filter(x => x.id !== a.id));
+            renderArtifacts();
+        });
+        actions.appendChild(dl); actions.appendChild(del);
+        tile.appendChild(thumb); tile.appendChild(info); tile.appendChild(actions);
+        tile.addEventListener('click', () => openArtifactPanel({ name: a.name, content: a.content }));
+        return tile;
     }
 
-    get('artifact-code-btn').addEventListener('click', () => setArtifactMode('code'));
-    get('artifact-preview-btn').addEventListener('click', () => setArtifactMode('preview'));
-
-    get('artifacts-nav-btn').addEventListener('click', () => { currentArtifact = null; renderArtifacts(); showView('artifacts'); });
+    get('artifacts-nav-btn').addEventListener('click', () => { renderArtifacts(); showView('artifacts'); });
     get('artifacts-back-btn').addEventListener('click', () => showView('chat'));
 
     function downloadArtifact(name, content) {
@@ -681,21 +710,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const quote = sel.length > 300 ? sel.slice(0, 300) + '...' : sel;
         chatInput.value = 'Regarding "' + quote + '"' + (name ? ' (from ' + name + ')' : '') + ': ';
         chatInput.focus();
+        updateSendState();
     });
     get('panel-close-btn').addEventListener('click', closeArtifactPanel);
-
-    get('artifact-download-btn').addEventListener('click', () => {
-        if (!currentArtifact) return;
-        downloadArtifact(currentArtifact.name, currentArtifact.content);
-    });
-
-    get('artifact-delete-btn').addEventListener('click', async () => {
-        if (!currentArtifact) return;
-        if (!(await askConfirm('Delete this artifact?'))) return;
-        saveArts(loadArts().filter(a => a.id !== currentArtifact.id));
-        currentArtifact = null;
-        renderArtifacts();
-    });
 
     function loadProjects() { try { return JSON.parse(localStorage.getItem(PROJECTS_KEY)) || []; } catch { return []; } }
     function saveProjects(list) { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); }
@@ -879,7 +896,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const txt = chatInput.value.trim(), file = fileUpload.files[0];
         if (!txt && !file) return;
         if (busy) return;
-        chatInput.value = ''; chatInput.style.height = 'auto';
+        chatInput.value = ''; chatInput.style.height = 'auto'; updateSendState();
         
         let p = txt;
         if (file) {
