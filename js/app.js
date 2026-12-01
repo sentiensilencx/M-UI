@@ -608,6 +608,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const domain = sep === -1 ? '' : part.slice(sep + 2);
                 el.appendChild(webSearchBox(q, domain));
             } else if (part) {
+                const prevBox = el.lastElementChild && el.lastElementChild.classList.contains('web-search-box');
+                if (prevBox && !part.trim()) return;
                 const span = d.createElement('span');
                 span.textContent = part;
                 el.appendChild(span);

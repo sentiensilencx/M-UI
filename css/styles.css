@@ -699,7 +699,7 @@ body.sidebar-hidden #topbar-toggle-btn {
     border: 1px solid var(--border-hairline);
     border-radius: 8px;
     background-color: var(--bg-main);
-    margin: 4px 0;
+    margin: 2px 0;
     font-size: 15px;
     color: var(--text-secondary);
     overflow: hidden;
