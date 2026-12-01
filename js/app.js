@@ -63,12 +63,25 @@ document.addEventListener('DOMContentLoaded', () => {
             const v = e.target.value, isCustom = v === 'custom';
             urlGroup.style.display = modelGroup.style.display = isCustom ? 'block' : 'none';
             
-            if (isCustom) { apiUrl.value = apiModel.value = ''; }
-            else if (v === 'openai') { apiUrl.value = 'https://api.openai.com/v1'; apiModel.value = 'gpt-4o-mini'; }
+            if (v === 'openai') { apiUrl.value = 'https://api.openai.com/v1'; apiModel.value = 'gpt-4o-mini'; }
             else if (v === 'deepseek') { apiUrl.value = 'https://api.deepseek.com'; apiModel.value = 'deepseek-chat'; }
             else if (v === 'openrouter') { apiUrl.value = 'https://openrouter.ai/api/v1'; apiModel.value = 'openrouter/free'; }
         });
     });
+
+    function restoreProvider() {
+        const presets = { openai: ['https://api.openai.com/v1', 'gpt-4o-mini'], deepseek: ['https://api.deepseek.com', 'deepseek-chat'], openrouter: ['https://openrouter.ai/api/v1', 'openrouter/free'] };
+        let prov = '';
+        for (const name in presets) {
+            if (presets[name][0] === apiUrl.value && presets[name][1] === apiModel.value) prov = name;
+        }
+        if (!prov && apiUrl.value) prov = 'custom';
+        if (!prov && !apiUrl.value) { apiUrl.value = presets.openrouter[0]; apiModel.value = presets.openrouter[1]; }
+        const radio = d.querySelector('input[name="api-provider"][value="' + (prov || 'openrouter') + '"]');
+        if (radio) radio.checked = true;
+        urlGroup.style.display = modelGroup.style.display = prov === 'custom' ? 'block' : 'none';
+    }
+    restoreProvider();
 
     function openSettings() {
         settingsModal.classList.remove('closing');
@@ -134,7 +147,13 @@ document.addEventListener('DOMContentLoaded', () => {
             startBtn.style.display = 'none';
             closeSettings();
         }
-        else alert("Please provide an API Key, URL, and Model.");
+        else {
+            const missing = [];
+            if (!u) missing.push('API URL');
+            if (!k) missing.push('API Key');
+            if (!m) missing.push('Model');
+            alert('Please provide: ' + missing.join(', ') + '.');
+        }
     });
 
     function updateGreeting() {
