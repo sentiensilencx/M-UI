@@ -584,18 +584,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let panelArtifact = null;
+    const PANEL_MAX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+    const PANEL_MIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
     function openArtifactPanel(a) {
         panelArtifact = a;
         get('panel-title').textContent = a.name;
         get('panel-preview-btn').classList.add('active');
         get('panel-raw-btn').classList.remove('active');
         setPanelMode('preview');
-        get('artifact-panel').hidden = false;
+        const panel = get('artifact-panel');
+        panel.classList.remove('fs');
+        get('panel-full-btn').innerHTML = PANEL_MAX;
+        get('panel-full-btn').title = 'Full screen';
+        panel.hidden = false;
+        d.body.classList.add('panel-open');
     }
     function closeArtifactPanel() {
         panelArtifact = null;
         get('artifact-panel').hidden = true;
         get('panel-frame').removeAttribute('srcdoc');
+        d.body.classList.remove('panel-open');
     }
     function setPanelMode(mode) {
         if (!panelArtifact) return;
@@ -619,6 +627,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     get('panel-preview-btn').addEventListener('click', () => setPanelMode('preview'));
     get('panel-raw-btn').addEventListener('click', () => setPanelMode('raw'));
+    get('panel-full-btn').addEventListener('click', () => {
+        const panel = get('artifact-panel');
+        const on = panel.classList.toggle('fs');
+        get('panel-full-btn').innerHTML = on ? PANEL_MIN : PANEL_MAX;
+        get('panel-full-btn').title = on ? 'Exit full screen' : 'Full screen';
+    });
     get('panel-close-btn').addEventListener('click', closeArtifactPanel);
 
     get('artifact-download-btn').addEventListener('click', () => {

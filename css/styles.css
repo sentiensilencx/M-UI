@@ -369,6 +369,11 @@ body.sidebar-hidden #topbar-toggle-btn {
     opacity: 0.6;
     pointer-events: none;
     z-index: 50;
+    transition: opacity 0.2s ease;
+}
+
+body.panel-open .ghost-mark {
+    opacity: 0;
 }
 
 .ghost-mark svg {
@@ -1140,6 +1145,11 @@ textarea {
     flex-direction: column;
     z-index: 30;
     animation: panel-in 0.2s ease;
+    transition: width 0.2s ease;
+}
+
+.artifact-panel.fs {
+    width: 100%;
 }
 
 .artifact-panel[hidden] {
@@ -1166,7 +1176,7 @@ textarea {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 18px;
+    padding: 18px 40px;
 }
 
 #panel-rendered {
