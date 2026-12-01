@@ -87,6 +87,9 @@
         </div>
         <aside class="artifact-panel" id="artifact-panel" hidden>
             <header class="artifact-panel-topbar">
+                <button class="icon-btn panel-sidebar-btn" id="panel-sidebar-btn" title="Hide sidebar (Ctrl+B)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>
+                </button>
                 <span class="chat-title" id="panel-title"></span>
                 <div class="panel-modes">
                     <button class="mode-btn active" id="panel-preview-btn" type="button">Preview</button>
@@ -97,6 +100,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
             </header>
+            <div class="panel-resizer" id="panel-resizer"></div>
             <div class="artifact-panel-body">
                 <div id="panel-rendered" hidden></div>
                 <pre id="panel-raw" hidden></pre>

@@ -630,9 +630,27 @@ document.addEventListener('DOMContentLoaded', () => {
     get('panel-full-btn').addEventListener('click', () => {
         const panel = get('artifact-panel');
         const on = panel.classList.toggle('fs');
+        panel.style.width = '';
         get('panel-full-btn').innerHTML = on ? PANEL_MIN : PANEL_MAX;
         get('panel-full-btn').title = on ? 'Exit full screen' : 'Full screen';
     });
+    get('panel-sidebar-btn').addEventListener('click', toggleSidebar);
+    const panelResizer = get('panel-resizer');
+    let panelDrag = false;
+    panelResizer.addEventListener('mousedown', e => { e.preventDefault(); panelDrag = true; });
+    d.addEventListener('mousemove', e => {
+        if (!panelDrag || !panelArtifact) return;
+        const panel = get('artifact-panel');
+        if (panel.classList.contains('fs')) {
+            panel.classList.remove('fs');
+            get('panel-full-btn').innerHTML = PANEL_MAX;
+            get('panel-full-btn').title = 'Full screen';
+        }
+        const rect = panel.parentElement.getBoundingClientRect();
+        const width = Math.min(Math.max(rect.right - e.clientX, 380), rect.width);
+        panel.style.width = width + 'px';
+    });
+    d.addEventListener('mouseup', () => { panelDrag = false; });
     get('panel-close-btn').addEventListener('click', closeArtifactPanel);
 
     get('artifact-download-btn').addEventListener('click', () => {

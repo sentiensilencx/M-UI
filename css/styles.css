@@ -1138,7 +1138,8 @@ textarea {
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(520px, 46%);
+    width: 520px;
+    max-width: 100%;
     background-color: var(--bg-main);
     border-left: 1px solid var(--border-color);
     display: flex;
@@ -1149,7 +1150,25 @@ textarea {
 }
 
 .artifact-panel.fs {
-    width: 100%;
+    width: 900px;
+}
+
+.panel-sidebar-btn {
+    display: none;
+}
+
+.artifact-panel.fs .panel-sidebar-btn {
+    display: flex;
+}
+
+.panel-resizer {
+    position: absolute;
+    top: 0;
+    left: -3px;
+    bottom: 0;
+    width: 6px;
+    cursor: ew-resize;
+    z-index: 2;
 }
 
 .artifact-panel[hidden] {
