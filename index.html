@@ -26,20 +26,20 @@
             <span>New</span>
         </button>
         <nav class="side-nav">
-            <span class="side-item" id="projects-nav-btn">
+            <button class="side-item" id="projects-nav-btn" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
                 Projects
-            </span>
-            <span class="side-item" id="artifacts-nav-btn">
+            </button>
+            <button class="side-item" id="artifacts-nav-btn" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V4M8.5 7.5L12 4l3.5 3.5"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
                 Artifacts
-            </span>
+            </button>
             <span class="side-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M13 6l-2 12"/></svg>
                 Code
             </span>
         </nav>
-        <div class="side-section" id="projects-section" hidden>
+        <div class="side-section" id="projects-section">
             <h2 class="side-heading">Projects</h2>
             <div class="chat-list" id="sidebar-project-list"></div>
         </div>
@@ -127,12 +127,9 @@
         <section class="main-view" id="projects-view" hidden>
             <header class="view-topbar">
                 <span class="chat-title">Projects</span>
+                <button class="new-project-btn view-new-project-btn" id="new-project-btn" type="button">New project</button>
             </header>
             <div class="view-layout">
-                <div class="view-nav">
-                    <button class="new-project-btn" id="new-project-btn" type="button">New project</button>
-                    <div class="chat-list" id="project-list"></div>
-                </div>
                 <div class="view-content">
                     <div class="project-create" id="project-create">
                         <h2 class="project-create-title">New project</h2>

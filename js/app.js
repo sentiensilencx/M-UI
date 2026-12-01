@@ -258,6 +258,22 @@ document.addEventListener('DOMContentLoaded', () => {
         get('artifacts-nav-btn').classList.toggle('active', name === 'artifacts');
     }
 
+    const promptStarters = {
+        'Explain a concept': 'Explain this concept: ',
+        'Help me study': 'Help me study this topic: ',
+        'Brainstorm ideas': 'Brainstorm ideas for: ',
+        'Write a web page': 'Help me write a web page for: '
+    };
+    d.querySelectorAll('.hint-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            chatInput.value = promptStarters[chip.textContent.trim()] || '';
+            chatInput.focus();
+            chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+            updateSendState();
+        });
+    });
+
+
     function appendMsg(role, text, reasoning, thinkLabel) {
         const g = d.querySelector('.greeting');
         if (g && g.style.display !== 'none') { g.style.display = 'none'; }
@@ -790,15 +806,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProjectList() {
         const list = loadProjects();
         if (currentProjectId !== null && !list.find(p => p.id === currentProjectId)) currentProjectId = null;
-        const pl = get('project-list');
-        pl.innerHTML = '';
-        list.forEach(p => {
-            const item = d.createElement('span');
-            item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
-            item.textContent = p.name + (p.active ? ' (in use)' : '');
-            item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); });
-            pl.appendChild(item);
-        });
         return list;
     }
 
@@ -828,17 +835,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderSidebarProjects() {
         const list = loadProjects();
-        get('projects-section').hidden = list.length === 0;
         const wrap = get('sidebar-project-list');
-        wrap.innerHTML = '';
+        wrap.replaceChildren();
+        if (list.length === 0) {
+            const empty = d.createElement('p');
+            empty.className = 'sidebar-empty';
+            empty.textContent = 'No projects yet';
+            wrap.appendChild(empty);
+            return;
+        }
         list.forEach(p => {
-            const item = d.createElement('span');
+            const item = d.createElement('button');
+            item.type = 'button';
             item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
             item.textContent = p.name;
             item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); showView('projects'); });
             wrap.appendChild(item);
         });
     }
+
+    renderSidebarProjects();
 
     function renderProjects() {
         const list = renderProjectList();
@@ -882,8 +898,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!p) return;
         p.name = get('project-name').value.trim() || 'Untitled project';
         saveProjects(list);
-        const item = get('project-list').querySelector('.chat-item.active');
-        if (item) item.textContent = p.name + (p.active ? ' (in use)' : '');
+        const item = get('sidebar-project-list').querySelector('.chat-item.active');
+        if (item) item.textContent = p.name;
     });
 
     get('project-instructions').addEventListener('input', () => {
