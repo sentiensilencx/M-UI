@@ -414,6 +414,259 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderChatList();
 
+    // ARTIFACTS & PROJECTS
+    const ARTIFACTS_KEY = 'm-ui-artifacts';
+    const PROJECTS_KEY = 'm-ui-projects';
+    const ARTIFACT_RULE = 'When you produce a complete file the user will want to keep (a program, a script, or a document), wrap the whole file in a fenced code block whose info line starts with artifact:name= followed by a filename with the right extension (for example artifact:name=report.md or artifact:name=script.py). One artifact block per file, with the full file contents inside and no placeholders. Do not use it for short snippets.';
+    const TOOL_DEFS = [{ type: 'function', function: { name: 'read_project_file', description: 'Read the full text contents of one file from the active project. Use this whenever you need to look inside a file the user added to the project.', parameters: { type: 'object', properties: { name: { type: 'string', description: 'The exact file name, e.g. notes.md' } }, required: ['name'] } } }];
+
+    function loadArts() { try { return JSON.parse(localStorage.getItem(ARTIFACTS_KEY)) || []; } catch { return []; } }
+    function saveArts(list) { localStorage.setItem(ARTIFACTS_KEY, JSON.stringify(list)); }
+
+    function extractArtifacts(reply) {
+        const re = /```[ \t]*artifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
+        let m;
+        while ((m = re.exec(reply)) !== null) {
+            const name = m[1].trim();
+            const content = m[2];
+            if (!name || !content.trim()) continue;
+            const list = loadArts();
+            const existing = list.find(a => a.name === name);
+            if (existing) { existing.content = content; existing.ts = Date.now(); }
+            else list.push({ id: Date.now(), name: name, content: content, ts: Date.now() });
+            saveArts(list);
+        }
+    }
+
+    let currentArtifact = null;
+
+    function renderArtifacts() {
+        const list = loadArts();
+        if (currentArtifact && !list.find(a => a.id === currentArtifact.id)) currentArtifact = null;
+        const nav = get('artifact-list');
+        nav.innerHTML = '';
+        list.forEach(a => {
+            const item = d.createElement('span');
+            item.className = 'chat-item' + (currentArtifact && currentArtifact.id === a.id ? ' active' : '');
+            item.textContent = a.name;
+            item.addEventListener('click', () => { currentArtifact = a; renderArtifacts(); });
+            nav.appendChild(item);
+        });
+        const viewing = !!currentArtifact;
+        get('artifacts-empty').hidden = viewing;
+        get('artifact-view').hidden = !viewing;
+        get('artifact-bar').hidden = !viewing;
+        if (viewing) get('artifact-view').textContent = currentArtifact.content;
+    }
+
+    function openArtifacts() {
+        currentArtifact = null;
+        renderArtifacts();
+        const m = get('artifacts-modal');
+        m.classList.remove('closing');
+        m.style.display = 'flex';
+    }
+
+    function closeArtifacts() {
+        const m = get('artifacts-modal');
+        if (m.style.display === 'none' || m.style.display === '' || m.classList.contains('closing')) return;
+        m.classList.add('closing');
+        setTimeout(() => { m.classList.remove('closing'); m.style.display = 'none'; }, 200);
+    }
+
+    get('artifacts-nav-btn').addEventListener('click', openArtifacts);
+    get('close-artifacts-btn').addEventListener('click', closeArtifacts);
+
+    get('artifact-download-btn').addEventListener('click', () => {
+        if (!currentArtifact) return;
+        const blob = new Blob([currentArtifact.content], { type: 'text/plain' });
+        const a = d.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = currentArtifact.name;
+        d.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    get('artifact-delete-btn').addEventListener('click', async () => {
+        if (!currentArtifact) return;
+        if (!(await askConfirm('Delete this artifact?'))) return;
+        saveArts(loadArts().filter(a => a.id !== currentArtifact.id));
+        currentArtifact = null;
+        renderArtifacts();
+    });
+
+    function loadProjects() { try { return JSON.parse(localStorage.getItem(PROJECTS_KEY)) || []; } catch { return []; } }
+    function saveProjects(list) { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); }
+    function activeProject() { return loadProjects().find(p => p.active) || null; }
+
+    let currentProjectId = null;
+
+    function fileText(f) {
+        try {
+            const txt = new TextDecoder().decode(Uint8Array.from(atob(f.data), c => c.charCodeAt(0)));
+            const ctrl = (txt.match(/[\u0000-\u0008\u000E-\u001F]/g) || []).length;
+            return ctrl / Math.max(txt.length, 1) > 0.05 ? '[binary file: ' + f.name + ']' : txt;
+        } catch { return '[unreadable file: ' + f.name + ']'; }
+    }
+
+    function systemPrompt() {
+        let s = sInstruct ? sInstruct : 'Answer at length. Give detailed, thorough, multi-paragraph responses.';
+        const proj = activeProject();
+        if (proj) {
+            if (proj.instructions) s += '\n\n' + proj.instructions;
+            if (proj.files && proj.files.length) s += '\n\nFiles in this project: ' + proj.files.map(f => f.name).join(', ') + '.';
+        }
+        return s + '\n\n' + ARTIFACT_RULE;
+    }
+
+    function renderProjectList() {
+        const list = loadProjects();
+        if (currentProjectId !== null && !list.find(p => p.id === currentProjectId)) currentProjectId = null;
+        const pl = get('project-list');
+        pl.innerHTML = '';
+        list.forEach(p => {
+            const item = d.createElement('span');
+            item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
+            item.textContent = p.name + (p.active ? ' (in use)' : '');
+            item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); });
+            pl.appendChild(item);
+        });
+        return list;
+    }
+
+    function renderProjectFiles(p) {
+        const wrap = get('project-file-list');
+        wrap.innerHTML = '';
+        p.files.forEach(f => {
+            const row = d.createElement('span');
+            row.className = 'project-file';
+            const nm = d.createElement('span');
+            nm.textContent = f.name + ' (' + f.size + ' bytes)';
+            const x = d.createElement('button');
+            x.type = 'button'; x.className = 'file-x'; x.title = 'Remove file';
+            x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+            x.addEventListener('click', () => {
+                const list = loadProjects();
+                const q = list.find(q => q.id === currentProjectId);
+                if (!q) return;
+                q.files = q.files.filter(y => y.name !== f.name);
+                saveProjects(list);
+                renderProjectFiles(q);
+            });
+            row.appendChild(nm); row.appendChild(x);
+            wrap.appendChild(row);
+        });
+    }
+
+    function renderProjects() {
+        const list = renderProjectList();
+        const sel = list.find(p => p.id === currentProjectId) || null;
+        get('projects-empty').hidden = !!sel;
+        get('project-editor').hidden = !sel;
+        if (!sel) return;
+        get('project-name').value = sel.name;
+        get('project-instructions').value = sel.instructions || '';
+        renderProjectFiles(sel);
+        get('project-active-btn').textContent = sel.active ? 'Stop using' : 'Use in chat';
+    }
+
+    function openProjects() {
+        renderProjects();
+        const m = get('projects-modal');
+        m.classList.remove('closing');
+        m.style.display = 'flex';
+    }
+
+    function closeProjects() {
+        const m = get('projects-modal');
+        if (m.style.display === 'none' || m.style.display === '' || m.classList.contains('closing')) return;
+        m.classList.add('closing');
+        setTimeout(() => { m.classList.remove('closing'); m.style.display = 'none'; }, 200);
+    }
+
+    get('projects-nav-btn').addEventListener('click', openProjects);
+    get('close-projects-btn').addEventListener('click', closeProjects);
+
+    get('new-project-btn').addEventListener('click', () => {
+        const list = loadProjects();
+        const p = { id: Date.now(), name: 'Untitled project', instructions: '', files: [], active: false };
+        list.push(p);
+        saveProjects(list);
+        currentProjectId = p.id;
+        renderProjects();
+    });
+
+    get('project-name').addEventListener('input', () => {
+        if (currentProjectId === null) return;
+        const list = loadProjects();
+        const p = list.find(p => p.id === currentProjectId);
+        if (!p) return;
+        p.name = get('project-name').value.trim() || 'Untitled project';
+        saveProjects(list);
+        const item = get('project-list').querySelector('.chat-item.active');
+        if (item) item.textContent = p.name + (p.active ? ' (in use)' : '');
+    });
+
+    get('project-instructions').addEventListener('input', () => {
+        if (currentProjectId === null) return;
+        const list = loadProjects();
+        const p = list.find(p => p.id === currentProjectId);
+        if (!p) return;
+        p.instructions = get('project-instructions').value;
+        saveProjects(list);
+    });
+
+    get('project-active-btn').addEventListener('click', () => {
+        const list = loadProjects();
+        const p = list.find(p => p.id === currentProjectId);
+        if (!p) return;
+        const on = !p.active;
+        list.forEach(q => { q.active = false; });
+        p.active = on;
+        saveProjects(list);
+        renderProjects();
+    });
+
+    get('project-delete-btn').addEventListener('click', async () => {
+        if (currentProjectId === null) return;
+        if (!(await askConfirm('Delete this project and its files?'))) return;
+        saveProjects(loadProjects().filter(p => p.id !== currentProjectId));
+        currentProjectId = null;
+        renderProjects();
+    });
+
+    const projectFileInput = get('project-file-input');
+    get('project-drop').addEventListener('click', () => projectFileInput.click());
+    projectFileInput.addEventListener('change', function() { addProjectFiles(this.files); this.value = ''; });
+    get('project-drop').addEventListener('dragover', e => { e.preventDefault(); get('project-drop').classList.add('dragover'); });
+    get('project-drop').addEventListener('dragleave', () => get('project-drop').classList.remove('dragover'));
+    get('project-drop').addEventListener('drop', e => { e.preventDefault(); get('project-drop').classList.remove('dragover'); addProjectFiles(e.dataTransfer.files); });
+
+    function addProjectFiles(fileList) {
+        if (currentProjectId === null || !fileList || !fileList.length) return;
+        const items = Array.from(fileList);
+        Promise.all(items.map(f => new Promise(res => {
+            const rd = new FileReader();
+            rd.onload = e => res({ name: f.name, size: f.size, type: f.type, data: String(e.target.result).split(',')[1] || '' });
+            rd.onerror = () => res(null);
+            rd.readAsDataURL(f);
+        }))).then(arr => {
+            const list = loadProjects();
+            const p = list.find(p => p.id === currentProjectId);
+            if (!p) return;
+            arr.forEach(it => {
+                if (!it) return;
+                const ex = p.files.find(f => f.name === it.name);
+                if (ex) { ex.size = it.size; ex.type = it.type; ex.data = it.data; }
+                else p.files.push(it);
+            });
+            saveProjects(list);
+            renderProjectFiles(p);
+        });
+    }
+
     // 6. API LOGIC
     function copyText(text, btn) {
         const done = () => { btn.title = 'Copied'; setTimeout(() => { btn.title = 'Copy'; }, 1200); };
@@ -432,6 +685,7 @@ document.addEventListener('DOMContentLoaded', () => {
         appendMsg('ai', reply, reasoning, thinkWord);
         currentMsgs.push({ role: 'ai', content: reply, reasoning: reasoning });
         saveCurrent();
+        extractArtifacts(reply);
     }
 
     async function handleMsg() {
@@ -465,32 +719,13 @@ document.addEventListener('DOMContentLoaded', () => {
         busy = true;
         let fUrl = `${sUrl.trim().replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}/chat/completions`;
         let skelDiv = null;
+        const proj = activeProject();
+        const sys = systemPrompt();
 
         try {
-            const res = await fetch(fUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sKey}` },
-                body: JSON.stringify({ model: sModel, stream: true, messages: [{ role: 'system', content: sInstruct ? sInstruct : 'Answer at length. Give detailed, thorough, multi-paragraph responses.' }, { role: 'user', content: p }] })
-            });
-
-            if (!res.ok) {
-                let err = `HTTP ${res.status}: Server Error`;
-                if (res.status === 400) err = "HTTP 400: Bad Request. Check if the model ID is correct and supported by the provider.";
-                if (res.status === 401) err = "HTTP 401: API key is invalid or missing.";
-                if (res.status === 403) err = "HTTP 403: Forbidden access to this model.";
-                if (res.status === 429) err = "HTTP 429: Rate limit exceeded.";
-                throw new Error(err);
-            }
-            ui.remove();
-            const ctype = res.headers.get('content-type') || '';
-            if (!res.body || !ctype.includes('event-stream')) {
-                const msg = (await res.json()).choices[0].message;
-                finishReply(msg.content, msg.reasoning_content || msg.reasoning || null);
-                return;
-            }
-
-            const reader = res.body.getReader(), dec = new TextDecoder();
-            let buf = '', reply = '', reasoning = '', lastPaint = 0, paintedTo = 0;
+            const history = [{ role: 'system', content: sys }, { role: 'user', content: p }];
+            let attachContents = false, rounds = 0;
+            let reply = '', reasoning = '', lastPaint = 0, paintedTo = 0;
             let box = null, traceEl = null, bodyEl = null, tailEl = null;
             const ensureSkeleton = () => {
                 ui.remove();
@@ -520,7 +755,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!force && now - lastPaint < 40) return;
                 lastPaint = now;
                 if (reasoning && traceEl) traceEl.textContent = reasoning;
-                if (reply) {
+                if (reply && bodyEl) {
                     const b = lastBoundary(reply, paintedTo);
                     if (b > paintedTo) {
                         const blk = d.createElement('div');
@@ -533,30 +768,93 @@ document.addEventListener('DOMContentLoaded', () => {
                 scrollBottom(false);
             };
             while (true) {
-                const chunk = await reader.read();
-                if (chunk.done) break;
-                buf += dec.decode(chunk.value, { stream: true });
-                let nl;
-                while ((nl = buf.indexOf('\n')) >= 0) {
-                    const line = buf.slice(0, nl).trim();
-                    buf = buf.slice(nl + 1);
-                    if (!line.startsWith('data:')) continue;
-                    const payload = line.slice(5).trim();
-                    if (payload === '[DONE]') continue;
-                    try {
-                        const delta = (JSON.parse(payload).choices || [{}])[0].delta || {};
-                        const dr = delta.reasoning_content || delta.reasoning;
-                        if (dr) { ensureTrace(); reasoning += dr; }
-                        if (delta.content) { ensureSkeleton(); reply += delta.content; }
-                        paint(false);
-                    } catch { }
+                rounds++;
+                if (rounds > 6) throw new Error('The AI tried to read too many project files in one reply.');
+                const bodyObj = { model: sModel, stream: true, messages: history };
+                if (proj && proj.files && proj.files.length && !attachContents) bodyObj.tools = TOOL_DEFS;
+                const res = await fetch(fUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sKey}` },
+                    body: JSON.stringify(bodyObj)
+                });
+
+                if (!res.ok) {
+                    if (bodyObj.tools && [400, 404, 415, 422].includes(res.status)) {
+                        attachContents = true;
+                        history[0] = { role: 'system', content: sys + '\n\nProject file contents:\n\n' + proj.files.map(f => '--- file: ' + f.name + ' ---\n' + fileText(f)).join('\n\n') };
+                        continue;
+                    }
+                    let err = `HTTP ${res.status}: Server Error`;
+                    if (res.status === 400) err = "HTTP 400: Bad Request. Check if the model ID is correct and supported by the provider.";
+                    if (res.status === 401) err = "HTTP 401: API key is invalid or missing.";
+                    if (res.status === 403) err = "HTTP 403: Forbidden access to this model.";
+                    if (res.status === 429) err = "HTTP 429: Rate limit exceeded.";
+                    throw new Error(err);
                 }
+                ui.remove();
+
+                let tcs = [];
+                const ctype = res.headers.get('content-type') || '';
+                if (!res.body || !ctype.includes('event-stream')) {
+                    const msg = (await res.json()).choices[0].message;
+                    if (msg.content) reply += msg.content;
+                    const mr = msg.reasoning_content || msg.reasoning;
+                    if (mr) reasoning += mr;
+                    if (msg.tool_calls) tcs = msg.tool_calls.map(tc => ({ id: tc.id, name: (tc.function && tc.function.name) || '', arguments: (tc.function && tc.function.arguments) || '' }));
+                } else {
+                    const reader = res.body.getReader(), dec = new TextDecoder();
+                    let buf = '';
+                    while (true) {
+                        const chunk = await reader.read();
+                        if (chunk.done) break;
+                        buf += dec.decode(chunk.value, { stream: true });
+                        let nl;
+                        while ((nl = buf.indexOf('\n')) >= 0) {
+                            const line = buf.slice(0, nl).trim();
+                            buf = buf.slice(nl + 1);
+                            if (!line.startsWith('data:')) continue;
+                            const payload = line.slice(5).trim();
+                            if (payload === '[DONE]') continue;
+                            try {
+                                const delta = (JSON.parse(payload).choices || [{}])[0].delta || {};
+                                const dr = delta.reasoning_content || delta.reasoning;
+                                if (dr) { ensureTrace(); reasoning += dr; }
+                                if (delta.content) { ensureSkeleton(); reply += delta.content; }
+                                if (delta.tool_calls) {
+                                    delta.tool_calls.forEach(tc => {
+                                        const i = tc.index === undefined ? 0 : tc.index;
+                                        if (!tcs[i]) tcs[i] = { id: '', name: '', arguments: '' };
+                                        if (tc.id) tcs[i].id = tc.id;
+                                        if (tc.function) {
+                                            if (tc.function.name) tcs[i].name = tc.function.name;
+                                            if (tc.function.arguments) tcs[i].arguments += tc.function.arguments;
+                                        }
+                                    });
+                                }
+                                paint(false);
+                            } catch { }
+                        }
+                    }
+                }
+                tcs = tcs.filter(Boolean);
+                if (tcs.length) {
+                    history.push({ role: 'assistant', content: reply || null, tool_calls: tcs.map(tc => ({ id: tc.id, type: 'function', function: { name: tc.name, arguments: tc.arguments || '{}' } })) });
+                    tcs.forEach(tc => {
+                        let args = {};
+                        try { args = JSON.parse(tc.arguments || '{}'); } catch { }
+                        const want = typeof args.name === 'string' ? args.name : '';
+                        const f = proj && proj.files ? proj.files.find(x => x.name === want) : null;
+                        history.push({ role: 'tool', tool_call_id: tc.id, content: f ? fileText(f) : 'No file named "' + want + '" in this project. Available files: ' + ((proj && proj.files) ? proj.files.map(x => x.name).join(', ') : 'none') });
+                    });
+                    continue;
+                }
+                if (!reply && !reasoning) throw new Error('HTTP 200: Empty response from the server.');
+                paint(true);
+                if (skelDiv) skelDiv.remove();
+                finishReply(reply, reasoning || null);
+                return;
             }
-            if (!reply && !reasoning) throw new Error('HTTP 200: Empty response from the server.');
-            paint(true);
-            if (skelDiv) skelDiv.remove();
-            finishReply(reply, reasoning || null);
-        } catch (e) { 
+        } catch (e) {
             ui.remove();
             if (skelDiv) skelDiv.remove();
             const c = appendMsg('ai', e.message);
