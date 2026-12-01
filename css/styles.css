@@ -649,7 +649,7 @@ body.sidebar-hidden #topbar-toggle-btn {
     border-radius: 8px;
     background-color: var(--bg-main);
     margin: 4px 0;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--text-secondary);
     overflow: hidden;
 }
@@ -657,11 +657,11 @@ body.sidebar-hidden #topbar-toggle-btn {
 .web-search-head {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     width: 100%;
     border: none;
     background: none;
-    padding: 4px 10px;
+    padding: 6px 12px;
     font: inherit;
     color: var(--text-secondary);
     cursor: pointer;
@@ -669,8 +669,8 @@ body.sidebar-hidden #topbar-toggle-btn {
 }
 
 .web-search-head svg {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     flex: none;
 }
 
@@ -706,8 +706,8 @@ body.sidebar-hidden #topbar-toggle-btn {
 
 .web-search-row img,
 .web-search-row .web-search-fallback {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     flex: none;
     border-radius: 3px;
 }
@@ -719,8 +719,8 @@ body.sidebar-hidden #topbar-toggle-btn {
 }
 
 .web-search-row .web-search-fallback svg {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
 }
 
 .web-search-row span:last-child {
