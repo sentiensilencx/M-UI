@@ -59,8 +59,16 @@
         </header>
         <div class="messages-area" id="messages-area">
             <div class="greeting">
-                <img class="greeting-icon" src="mandala.png" alt="">
-                <span id="greeting-name">Hi, there!</span>
+                <div class="greeting-row">
+                    <img class="greeting-icon" src="mandala.png" alt="">
+                    <span id="greeting-name">Hi, there!</span>
+                </div>
+                <div class="greeting-hints">
+                    <button class="hint-chip" type="button">Explain a concept</button>
+                    <button class="hint-chip" type="button">Help me study</button>
+                    <button class="hint-chip" type="button">Brainstorm ideas</button>
+                    <button class="hint-chip" type="button">Write a web page</button>
+                </div>
             </div>
         </div>
 
@@ -73,6 +81,9 @@
                 <textarea id="chat-input" placeholder="How can I help you today?" rows="1"></textarea>
                 
                 <div class="input-right">
+                    <button class="send-btn" id="send-btn" title="Send message">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                    </button>
                     <button class="model-btn" id="model-btn" title="Model settings">
                         <span id="model-name">Model</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -188,13 +199,6 @@
         </div>
     </div>
 
-    <div class="ghost-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#f0efec" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a7 7 0 0 0-7 7v10l2.33-2 2.34 2 2.33-2 2.33 2 2.34-2 2.33 2V10a7 7 0 0 0-7-7z"/>
-            <circle cx="9.5" cy="10.5" r="0.6" fill="#f0efec" stroke="none"/>
-            <circle cx="14.5" cy="10.5" r="0.6" fill="#f0efec" stroke="none"/>
-        </svg>
-    </div>
 
     <div class="modal-overlay" id="settings-modal">
         <div class="modal settings-dialog">

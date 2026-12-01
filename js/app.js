@@ -205,6 +205,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. INPUT & FILE HANDLING
     chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; });
     chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleMsg(); } });
+    get('send-btn').addEventListener('click', () => handleMsg());
+    d.querySelectorAll('.hint-chip').forEach(chip => chip.addEventListener('click', () => { chatInput.value = chip.textContent; chatInput.focus(); }));
 
     attachBtn.addEventListener('click', () => fileUpload.click());
     fileUpload.addEventListener('change', function() {
@@ -897,7 +899,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!sUrl || !sKey) {
             ui.remove();
             const c = appendMsg('ai', "Error: Missing API Context. Please add your API key in Settings.");
-            c.style.color = '#ff6b6b';
+            c.style.color = 'var(--error-color)';
             return;
         }
 
@@ -1043,7 +1045,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ui.remove();
             if (skelDiv) skelDiv.remove();
             const c = appendMsg('ai', e.message);
-            c.style.color = '#ff6b6b';
+            c.style.color = 'var(--error-color)';
         } finally {
             busy = false;
         }
