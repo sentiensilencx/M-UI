@@ -4,11 +4,11 @@
     --bg-main: #151515;
     --bg-input: #20201f;
     --bg-modal: #171717;
-    --text-primary: #dddddd;
-    --text-secondary: #a0a0a0;
-    --accent-color: #dddddd;
-    --hover-color: #2f2f2f;
-    --border-color: #363635;
+    --text-primary: #f0efec;
+    --text-secondary: #a8a79e;
+    --accent-color: #f0efec;
+    --hover-color: #2e2e2b;
+    --border-color: #3a3a37;
 }
 
 * {
@@ -482,7 +482,7 @@ body.sidebar-hidden #topbar-toggle-btn {
     color: var(--text-secondary);
     font-size: 14px;
     padding: 15px;
-    background: linear-gradient(90deg, #5a5a58 0%, #dddddd 50%, #5a5a58 100%);
+    background: linear-gradient(90deg, #5a5a58 0%, #f0efec 50%, #5a5a58 100%);
     background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -545,7 +545,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 }
 
 .thinking-toggle.glimmer {
-    background: linear-gradient(90deg, #5a5a58 0%, #dddddd 50%, #5a5a58 100%);
+    background: linear-gradient(90deg, #5a5a58 0%, #f0efec 50%, #5a5a58 100%);
     background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -1035,6 +1035,8 @@ textarea {
 
 .artifacts-empty,
 .projects-empty {
+    margin: auto;
+    text-align: center;
     color: var(--text-secondary);
     font-size: 14px;
 }
@@ -1140,6 +1142,79 @@ textarea {
     display: flex;
     gap: 8px;
     margin-top: 8px;
+}
+
+/* Palette cohesion & micro-interactions */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: #343434 transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #343434;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #45453f;
+}
+
+::selection {
+    background-color: #45443d;
+    color: #f0efec;
+}
+
+:focus-visible {
+    outline: 1px solid #6e6d64;
+    outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+    outline: none;
+}
+
+.side-item.active {
+    background-color: #343434;
+    color: #f0efec;
+}
+
+.empty-icon {
+    display: block;
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 10px;
+    object-fit: contain;
+    opacity: 0.85;
+}
+
+.side-item,
+.chat-item,
+.new-btn,
+.side-bottom,
+.icon-btn,
+.model-btn,
+.msg-actions button,
+.settings-cat,
+.flush-btn,
+.save-btn,
+.confirm-actions button,
+.new-project-btn,
+.file-x,
+.drop-zone,
+.thinking-toggle {
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 /* Responsive Design */

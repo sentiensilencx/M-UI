@@ -7,7 +7,9 @@
     <link rel="icon" type="image/png" href="mandala.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fenix&family=Finlandica:wght@400;500;600;700&family=Finlandica+Text:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fenix&family=Finlandica:wght@400;500;600;700&family=Finlandica+Text:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=sentient@400,500,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body> 
@@ -96,7 +98,7 @@
                     <div class="chat-list" id="project-list"></div>
                 </div>
                 <div class="view-content">
-                    <p class="projects-empty" id="projects-empty">Pick a project on the left, or create a new one.</p>
+                    <p class="projects-empty" id="projects-empty"><img src="mandala.png" alt="" class="empty-icon">Pick a project on the left, or create a new one.</p>
                     <div id="project-editor" hidden>
                         <div class="form-group">
                             <label>Name</label>
@@ -130,7 +132,7 @@
             <div class="view-layout">
                 <div class="view-nav" id="artifact-list"></div>
                 <div class="view-content">
-                    <p class="artifacts-empty" id="artifacts-empty">Nothing selected. Ask the AI to build you a file, or pick one on the left.</p>
+                    <p class="artifacts-empty" id="artifacts-empty"><img src="mandala.png" alt="" class="empty-icon">Nothing selected. Ask the AI to build you a file, or pick one on the left.</p>
                     <pre id="artifact-view" hidden></pre>
                     <div class="artifact-bar" id="artifact-bar" hidden>
                         <button class="save-btn" id="artifact-download-btn" type="button">Download</button>
@@ -158,10 +160,10 @@
     </div>
 
     <div class="ghost-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#dddddd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f0efec" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3a7 7 0 0 0-7 7v10l2.33-2 2.34 2 2.33-2 2.33 2 2.34-2 2.33 2V10a7 7 0 0 0-7-7z"/>
-            <circle cx="9.5" cy="10.5" r="0.6" fill="#dddddd" stroke="none"/>
-            <circle cx="14.5" cy="10.5" r="0.6" fill="#dddddd" stroke="none"/>
+            <circle cx="9.5" cy="10.5" r="0.6" fill="#f0efec" stroke="none"/>
+            <circle cx="14.5" cy="10.5" r="0.6" fill="#f0efec" stroke="none"/>
         </svg>
     </div>
 
@@ -228,6 +230,7 @@
                                 <label><input type="radio" name="ai-font" value="fenix"> Fenix</label>
                                 <label><input type="radio" name="ai-font" value="ovo"> Ovo</label>
                                 <label><input type="radio" name="ai-font" value="finlandica-text"> Finlandica Text</label>
+                                <label><input type="radio" name="ai-font" value="sentient"> Sentient</label>
                             </div>
                         </div>
                         <div class="form-group">
@@ -235,6 +238,7 @@
                             <div class="radio-group">
                                 <label><input type="radio" name="ui-font" value="finlandica" checked> Finlandica</label>
                                 <label><input type="radio" name="ui-font" value="finlandica-text"> Finlandica Text</label>
+                                <label><input type="radio" name="ui-font" value="geist"> Geist</label>
                             </div>
                         </div>
                         <div class="form-group">

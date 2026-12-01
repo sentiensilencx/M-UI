@@ -41,8 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const thinkFontRadio = d.querySelector(`input[name="think-font"][value="${thinkFont}"]`);
     if (thinkFontRadio) thinkFontRadio.checked = true;
     function applyFonts() {
-        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif" };
-        const uiMap = { finlandica: "'Finlandica', sans-serif", 'finlandica-text': "'Finlandica Text', sans-serif" };
+        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif", sentient: "'Sentient', serif" };
+        const uiMap = { finlandica: "'Finlandica', sans-serif", 'finlandica-text': "'Finlandica Text', sans-serif", geist: "'Geist', sans-serif" };
         d.documentElement.style.setProperty('--font-ai', aiMap[aiFont] || aiMap.ovo);
         d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap.finlandica);
         d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap.finlandica);
@@ -223,6 +223,8 @@ document.addEventListener('DOMContentLoaded', () => {
         inputArea.hidden = !isChat;
         get('projects-view').hidden = name !== 'projects';
         get('artifacts-view').hidden = name !== 'artifacts';
+        get('projects-nav-btn').classList.toggle('active', name === 'projects');
+        get('artifacts-nav-btn').classList.toggle('active', name === 'artifacts');
     }
 
     function appendMsg(role, text, reasoning, thinkLabel) {
