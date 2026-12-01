@@ -22,18 +22,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const CHATS_KEY = 'm-ui-chats';
     const SETTINGS_KEY = 'm-ui-settings';
     const instructInput = get('ai-instructions');
+    const sysInput = get('sys-prompt');
 
-    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
+    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
         sInstruct = st.instructions || '';
+        sSys = st.sys || '';
         if (st.aiFont) aiFont = st.aiFont;
         if (st.uiFont) uiFont = st.uiFont; else if (st.uiTextFont) uiFont = 'finlandica-text';
         if (st.thinkFont) thinkFont = st.thinkFont;
         apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName;
     } catch { }
     instructInput.value = sInstruct;
+    sysInput.value = sSys;
     const aiFontRadio = d.querySelector(`input[name="ai-font"][value="${aiFont}"]`);
     if (aiFontRadio) aiFontRadio.checked = true;
     const uiFontRadio = d.querySelector(`input[name="ui-font"][value="${uiFont}"]`);
@@ -41,8 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const thinkFontRadio = d.querySelector(`input[name="think-font"][value="${thinkFont}"]`);
     if (thinkFontRadio) thinkFontRadio.checked = true;
     function applyFonts() {
-        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif" };
-        const uiMap = { finlandica: "'Finlandica', sans-serif", 'finlandica-text': "'Finlandica Text', sans-serif" };
+        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif", sentient: "'Sentient', serif" };
+        const uiMap = { finlandica: "'Finlandica', sans-serif", 'finlandica-text': "'Finlandica Text', sans-serif", geist: "'Geist', sans-serif" };
         d.documentElement.style.setProperty('--font-ai', aiMap[aiFont] || aiMap.ovo);
         d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap.finlandica);
         d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap.finlandica);
@@ -63,12 +66,25 @@ document.addEventListener('DOMContentLoaded', () => {
             const v = e.target.value, isCustom = v === 'custom';
             urlGroup.style.display = modelGroup.style.display = isCustom ? 'block' : 'none';
             
-            if (isCustom) { apiUrl.value = apiModel.value = ''; }
-            else if (v === 'openai') { apiUrl.value = 'https://api.openai.com/v1'; apiModel.value = 'gpt-4o-mini'; }
+            if (v === 'openai') { apiUrl.value = 'https://api.openai.com/v1'; apiModel.value = 'gpt-4o-mini'; }
             else if (v === 'deepseek') { apiUrl.value = 'https://api.deepseek.com'; apiModel.value = 'deepseek-chat'; }
             else if (v === 'openrouter') { apiUrl.value = 'https://openrouter.ai/api/v1'; apiModel.value = 'openrouter/free'; }
         });
     });
+
+    function restoreProvider() {
+        const presets = { openai: ['https://api.openai.com/v1', 'gpt-4o-mini'], deepseek: ['https://api.deepseek.com', 'deepseek-chat'], openrouter: ['https://openrouter.ai/api/v1', 'openrouter/free'] };
+        let prov = '';
+        for (const name in presets) {
+            if (presets[name][0] === apiUrl.value && presets[name][1] === apiModel.value) prov = name;
+        }
+        if (!prov && apiUrl.value) prov = 'custom';
+        if (!prov && !apiUrl.value) { apiUrl.value = presets.openrouter[0]; apiModel.value = presets.openrouter[1]; }
+        const radio = d.querySelector('input[name="api-provider"][value="' + (prov || 'openrouter') + '"]');
+        if (radio) radio.checked = true;
+        urlGroup.style.display = modelGroup.style.display = prov === 'custom' ? 'block' : 'none';
+    }
+    restoreProvider();
 
     function openSettings() {
         settingsModal.classList.remove('closing');
@@ -77,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const markDirty = () => { startBtn.style.display = 'inline-flex'; };
-    [apiUrl, apiModel, apiKey, nameInput, instructInput].forEach(el => el.addEventListener('input', markDirty));
+    [apiUrl, apiModel, apiKey, nameInput, instructInput, sysInput].forEach(el => el.addEventListener('input', markDirty));
     d.querySelectorAll('input[name="api-provider"], input[name="ai-font"], input[name="ui-font"], input[name="think-font"]').forEach(el => el.addEventListener('change', markDirty));
 
     function closeSettings() {
@@ -121,6 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sUrl = u; sKey = k; sModel = m;
             sName = nameInput.value.trim();
             sInstruct = instructInput.value.trim();
+            sSys = sysInput.value.trim();
             const chosenFont = d.querySelector('input[name="ai-font"]:checked');
             aiFont = chosenFont ? chosenFont.value : 'ovo';
             const uiChoice = d.querySelector('input[name="ui-font"]:checked');
@@ -128,13 +145,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const thinkChoice = d.querySelector('input[name="think-font"]:checked');
             thinkFont = thinkChoice ? thinkChoice.value : 'finlandica';
             applyFonts();
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, sys: sSys, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
             updateGreeting();
             updateModelLabel();
             startBtn.style.display = 'none';
             closeSettings();
         }
-        else alert("Please provide an API Key, URL, and Model.");
+        else {
+            const missing = [];
+            if (!u) missing.push('API URL');
+            if (!k) missing.push('API Key');
+            if (!m) missing.push('Model');
+            alert('Please provide: ' + missing.join(', ') + '.');
+        }
     });
 
     function updateGreeting() {
@@ -147,8 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. CONTROLS
     get('restart-btn').addEventListener('click', () => {
-        sUrl = sKey = sModel = sName = sInstruct = ''; // Zero-Knowledge Flush
-        apiKey.value = nameInput.value = instructInput.value = '';
+        sUrl = sKey = sModel = sName = sInstruct = sSys = ''; // Zero-Knowledge Flush
+        apiKey.value = nameInput.value = instructInput.value = sysInput.value = '';
         aiFont = 'ovo'; uiFont = 'finlandica'; thinkFont = 'finlandica';
         const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
         if (defaultFontRadio) defaultFontRadio.checked = true;
@@ -180,14 +203,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 3. INPUT & FILE HANDLING
-    chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; });
+    function updateSendState() {
+        get('send-btn').disabled = !chatInput.value.trim() && !fileUpload.files.length;
+    }
+    chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; updateSendState(); });
+    updateSendState();
     chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleMsg(); } });
+    get('send-btn').addEventListener('click', () => handleMsg());
+    d.querySelectorAll('.hint-chip').forEach(chip => chip.addEventListener('click', () => { chatInput.value = chip.textContent; chatInput.focus(); updateSendState(); }));
 
     attachBtn.addEventListener('click', () => fileUpload.click());
     fileUpload.addEventListener('change', function() {
         if (this.files.length > 0) { get('file-name').textContent = this.files[0].name; get('file-preview').style.display = 'inline-flex'; }
+        updateSendState();
     });
-    get('remove-file-btn').addEventListener('click', () => { fileUpload.value = ''; get('file-preview').style.display = 'none'; });
+    get('remove-file-btn').addEventListener('click', () => { fileUpload.value = ''; get('file-preview').style.display = 'none'; updateSendState(); });
 
     // 4. UI RENDERING
     function showGreeting() {
@@ -218,12 +248,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showView(name) {
         const isChat = name === 'chat';
+        get('chat-column').hidden = !isChat;
         d.querySelector('.chat-topbar').hidden = !isChat;
         messagesArea.hidden = !isChat;
         inputArea.hidden = !isChat;
         get('projects-view').hidden = name !== 'projects';
         get('artifacts-view').hidden = name !== 'artifacts';
+        get('projects-nav-btn').classList.toggle('active', name === 'projects');
+        get('artifacts-nav-btn').classList.toggle('active', name === 'artifacts');
     }
+
+    const promptStarters = {
+        'Explain a concept': 'Explain this concept: ',
+        'Help me study': 'Help me study this topic: ',
+        'Brainstorm ideas': 'Brainstorm ideas for: ',
+        'Write a web page': 'Help me write a web page for: '
+    };
+    d.querySelectorAll('.hint-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            chatInput.value = promptStarters[chip.textContent.trim()] || '';
+            chatInput.focus();
+            chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+            updateSendState();
+        });
+    });
+
 
     function appendMsg(role, text, reasoning, thinkLabel) {
         const g = d.querySelector('.greeting');
@@ -242,7 +291,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 c.appendChild(wrap);
             }
             const body = d.createElement('div');
-            renderMarkdown(body, text);
+            const segs = artifactSegments(text);
+            if (segs) {
+                segs.forEach(sg => {
+                    if (sg.artifact) body.appendChild(artifactCard(sg.artifact.name, sg.artifact.content));
+                    else if (sg.text.trim()) { const b = d.createElement('div'); renderMarkdown(b, sg.text); body.appendChild(b); }
+                });
+            } else renderMarkdown(body, text);
             if (typeof hljs !== 'undefined') body.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
             c.appendChild(body);
         } else renderMarkdown(c, text);
@@ -429,70 +484,299 @@ document.addEventListener('DOMContentLoaded', () => {
     // ARTIFACTS & PROJECTS
     const ARTIFACTS_KEY = 'm-ui-artifacts';
     const PROJECTS_KEY = 'm-ui-projects';
-    const ARTIFACT_RULE = 'When you produce a complete file the user will want to keep (a program, a script, or a document), wrap the whole file in a fenced code block whose info line starts with artifact:name= followed by a filename with the right extension (for example artifact:name=report.md or artifact:name=script.py). One artifact block per file, with the full file contents inside and no placeholders. Do not use it for short snippets.';
+    const ARTIFACT_RULE = 'When you produce a complete file the user will want to keep (a program, a script, a web page, or a document), put the whole file in one fenced code block and label it: the info line right after the three backticks must start with artifact:name= followed by a filename with the right extension. Example:\n\n```artifact:name=index.html\n<!DOCTYPE html>\n<html>...full file...\n</html>\n```\n\nOne labelled block per file, with the full file contents inside and no placeholders, and no language word before the label. Do not use it for short snippets.';
     const TOOL_DEFS = [{ type: 'function', function: { name: 'read_project_file', description: 'Read the full text contents of one file from the active project. Use this whenever you need to look inside a file the user added to the project.', parameters: { type: 'object', properties: { name: { type: 'string', description: 'The exact file name, e.g. notes.md' } }, required: ['name'] } } }];
 
     function loadArts() { try { return JSON.parse(localStorage.getItem(ARTIFACTS_KEY)) || []; } catch { return []; } }
     function saveArts(list) { localStorage.setItem(ARTIFACTS_KEY, JSON.stringify(list)); }
 
-    function extractArtifacts(reply) {
-        const re = /```[ \t]*artifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
+    function parseArtifacts(reply) {
+        const found = [];
         let m;
-        while ((m = re.exec(reply)) !== null) {
-            const name = m[1].trim();
-            const content = m[2];
-            if (!name || !content.trim()) continue;
-            const list = loadArts();
-            const existing = list.find(a => a.name === name);
-            if (existing) { existing.content = content; existing.ts = Date.now(); }
-            else list.push({ id: Date.now(), name: name, content: content, ts: Date.now() });
-            saveArts(list);
+        const reTag = /```[ \t]*(?:[a-zA-Z0-9+#._-]+[ \t]+)?artifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
+        while ((m = reTag.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2], start: m.index, end: m.index + m[0].length });
+        const reInner = /```[ \t]*[a-zA-Z0-9+#._-]*[ \t]*\r?\nartifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
+        while ((m = reInner.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2], start: m.index, end: m.index + m[0].length });
+        if (!found.length) {
+            const reHtml = /```[ \t]*[a-zA-Z0-9+#._-]*[ \t]*\r?\n(<!DOCTYPE\s*html[\s\S]*?)```/gi;
+            while ((m = reHtml.exec(reply)) !== null) {
+                const t = m[1].match(/<title>([^<]*)<\/title>/i);
+                found.push({ name: ((t && t[1].trim()) || 'page') + '.html', content: m[1], start: m.index, end: m.index + m[0].length });
+            }
         }
+        return found;
     }
 
-    let currentArtifact = null;
+    function extractArtifacts(reply) {
+        parseArtifacts(reply).forEach((a, i) => {
+            if (!a.name || !a.content.trim()) return;
+            const list = loadArts();
+            const existing = list.find(x => x.name === a.name);
+            if (existing) { existing.content = a.content; existing.ts = Date.now(); }
+            else list.push({ id: Date.now() + i, name: a.name, content: a.content, ts: Date.now() });
+            saveArts(list);
+        });
+    }
+
+    function artifactSegments(reply) {
+        const found = parseArtifacts(reply).filter(a => a.name && a.content.trim()).sort((a, b) => a.start - b.start);
+        if (!found.length) return null;
+        const segs = [];
+        let pos = 0;
+        found.forEach(a => {
+            if (a.start > pos) segs.push({ text: reply.slice(pos, a.start) });
+            segs.push({ artifact: { name: a.name, content: a.content } });
+            pos = a.end;
+        });
+        if (pos < reply.length) segs.push({ text: reply.slice(pos) });
+        return segs;
+    }
+
+    function isHtmlArtifact(a) {
+        return /\.(html?|svg)$/i.test(a.name) || /^\s*(<!DOCTYPE\s*html|<html[\s>])/i.test(a.content);
+    }
+
+    function isMdArtifact(a) {
+        return /\.(md|markdown)$/i.test(a.name);
+    }
 
     function renderArtifacts() {
         const list = loadArts();
-        if (currentArtifact && !list.find(a => a.id === currentArtifact.id)) currentArtifact = null;
-        const nav = get('artifact-list');
-        nav.innerHTML = '';
-        list.forEach(a => {
-            const item = d.createElement('span');
-            item.className = 'chat-item' + (currentArtifact && currentArtifact.id === a.id ? ' active' : '');
-            item.textContent = a.name;
-            item.addEventListener('click', () => { currentArtifact = a; renderArtifacts(); });
-            nav.appendChild(item);
-        });
-        const viewing = !!currentArtifact;
-        get('artifacts-empty').hidden = viewing;
-        get('artifact-view').hidden = !viewing;
-        get('artifact-bar').hidden = !viewing;
-        if (viewing) get('artifact-view').textContent = currentArtifact.content;
+        const grid = get('artifact-list');
+        grid.innerHTML = '';
+        get('artifacts-empty').hidden = list.length > 0;
+        list.forEach(a => grid.appendChild(artifactTile(a)));
     }
 
-    get('artifacts-nav-btn').addEventListener('click', () => { currentArtifact = null; renderArtifacts(); showView('artifacts'); });
-    get('artifacts-back-btn').addEventListener('click', () => showView('chat'));
+    function artifactTile(a) {
+        const tile = d.createElement('div');
+        tile.className = 'artifact-tile';
+        const thumb = d.createElement('div');
+        thumb.className = 'artifact-thumb';
+        if (isHtmlArtifact(a)) {
+            const frame = d.createElement('iframe');
+            frame.setAttribute('sandbox', '');
+            frame.setAttribute('scrolling', 'no');
+            frame.title = a.name;
+            frame.srcdoc = a.content;
+            thumb.appendChild(frame);
+        } else if (isMdArtifact(a)) {
+            const rendered = d.createElement('div');
+            rendered.className = 'artifact-thumb-md';
+            renderMarkdown(rendered, a.content);
+            thumb.appendChild(rendered);
+        } else {
+            const pre = d.createElement('pre');
+            pre.textContent = a.content;
+            thumb.appendChild(pre);
+        }
+        const info = d.createElement('div');
+        info.className = 'artifact-tile-info';
+        const name = d.createElement('span');
+        name.className = 'artifact-tile-name';
+        name.textContent = a.name;
+        name.title = a.name;
+        const ext = (a.name.split('.').pop() || '').toLowerCase();
+        const meta = d.createElement('span');
+        meta.className = 'artifact-tile-meta';
+        meta.textContent = ext ? ext.toUpperCase() : 'FILE';
+        info.appendChild(name); info.appendChild(meta);
+        const actions = d.createElement('div');
+        actions.className = 'artifact-tile-actions';
+        const dl = d.createElement('button');
+        dl.type = 'button'; dl.className = 'icon-btn tile-btn'; dl.title = 'Download';
+        dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        dl.addEventListener('click', e => { e.stopPropagation(); downloadArtifact(a.name, a.content); });
+        const del = d.createElement('button');
+        del.type = 'button'; del.className = 'icon-btn tile-btn'; del.title = 'Delete';
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+        del.addEventListener('click', async e => {
+            e.stopPropagation();
+            if (!(await askConfirm('Delete this artifact?'))) return;
+            saveArts(loadArts().filter(x => x.id !== a.id));
+            renderArtifacts();
+        });
+        actions.appendChild(dl); actions.appendChild(del);
+        tile.appendChild(thumb); tile.appendChild(info); tile.appendChild(actions);
+        tile.addEventListener('click', () => openArtifactModal({ name: a.name, content: a.content }));
+        return tile;
+    }
 
-    get('artifact-download-btn').addEventListener('click', () => {
-        if (!currentArtifact) return;
-        const blob = new Blob([currentArtifact.content], { type: 'text/plain' });
+    let modalArtifact = null;
+    function openArtifactModal(a) {
+        modalArtifact = a;
+        get('artifact-modal-title').textContent = a.name;
+        get('artifact-modal-preview-btn').classList.add('active');
+        get('artifact-modal-raw-btn').classList.remove('active');
+        setArtifactModalMode('preview');
+        const modal = get('artifact-modal');
+        modal.classList.remove('closing');
+        modal.style.display = 'flex';
+    }
+    function closeArtifactModal() {
+        const modal = get('artifact-modal');
+        if (modal.style.display === 'none' || modal.classList.contains('closing')) return;
+        modal.classList.add('closing');
+        setTimeout(() => {
+            modal.classList.remove('closing');
+            modal.style.display = 'none';
+            get('artifact-modal-frame').removeAttribute('srcdoc');
+            modalArtifact = null;
+        }, 200);
+    }
+    function setArtifactModalMode(mode) {
+        if (!modalArtifact) return;
+        get('artifact-modal-preview-btn').classList.toggle('active', mode === 'preview');
+        get('artifact-modal-raw-btn').classList.toggle('active', mode === 'raw');
+        const isHtml = isHtmlArtifact(modalArtifact);
+        const raw = get('artifact-modal-raw'), rendered = get('artifact-modal-rendered'), frame = get('artifact-modal-frame');
+        raw.textContent = modalArtifact.content;
+        if (mode === 'raw') { raw.hidden = false; rendered.hidden = true; frame.hidden = true; return; }
+        raw.hidden = true;
+        if (isHtml) {
+            rendered.hidden = true;
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
+            frame.srcdoc = modalArtifact.content;
+            frame.hidden = false;
+        } else {
+            frame.hidden = true;
+            rendered.hidden = false;
+            renderMarkdown(rendered, modalArtifact.content);
+        }
+    }
+    get('artifact-modal-preview-btn').addEventListener('click', () => setArtifactModalMode('preview'));
+    get('artifact-modal-raw-btn').addEventListener('click', () => setArtifactModalMode('raw'));
+    get('artifact-modal-close-btn').addEventListener('click', closeArtifactModal);
+    get('artifact-modal-download-btn').addEventListener('click', () => {
+        if (modalArtifact) downloadArtifact(modalArtifact.name, modalArtifact.content);
+    });
+
+    get('artifacts-nav-btn').addEventListener('click', () => { renderArtifacts(); showView('artifacts'); });
+
+    function downloadArtifact(name, content) {
+        const blob = new Blob([content], { type: 'text/plain' });
         const a = d.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = currentArtifact.name;
+        a.download = name;
         d.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    });
+    }
 
-    get('artifact-delete-btn').addEventListener('click', async () => {
-        if (!currentArtifact) return;
-        if (!(await askConfirm('Delete this artifact?'))) return;
-        saveArts(loadArts().filter(a => a.id !== currentArtifact.id));
-        currentArtifact = null;
-        renderArtifacts();
+    function artifactCard(name, content) {
+        const card = d.createElement('div'); card.className = 'artifact-card';
+        card.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+        const info = d.createElement('span'); info.className = 'artifact-card-info';
+        const nm = d.createElement('span'); nm.className = 'artifact-card-name'; nm.textContent = name;
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        const sub = d.createElement('span'); sub.className = 'artifact-card-sub'; sub.textContent = 'Document - ' + (ext ? ext.toUpperCase() : 'FILE');
+        info.appendChild(nm); info.appendChild(sub);
+        const btn = d.createElement('button'); btn.type = 'button'; btn.className = 'artifact-card-btn'; btn.textContent = 'Download';
+        btn.addEventListener('click', e => { e.stopPropagation(); downloadArtifact(name, content); });
+        card.appendChild(info); card.appendChild(btn);
+        card.addEventListener('click', () => openArtifactPanel({ name: name, content: content }));
+        return card;
+    }
+
+    let panelArtifact = null;
+    const PANEL_MAX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+    const PANEL_MIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+    function openArtifactPanel(a) {
+        panelArtifact = a;
+        get('panel-title').textContent = a.name;
+        get('panel-preview-btn').classList.add('active');
+        get('panel-raw-btn').classList.remove('active');
+        setPanelMode('preview');
+        const panel = get('artifact-panel');
+        panel.classList.remove('fs');
+        d.body.classList.remove('panel-fs');
+        get('panel-full-btn').innerHTML = PANEL_MAX;
+        get('panel-full-btn').title = 'Full screen';
+        panel.hidden = false;
+        d.body.classList.add('panel-open');
+    }
+    function closeArtifactPanel() {
+        panelArtifact = null;
+        get('artifact-panel').hidden = true;
+        get('panel-frame').removeAttribute('srcdoc');
+        d.body.classList.remove('panel-open');
+    }
+    function setPanelMode(mode) {
+        if (!panelArtifact) return;
+        get('panel-preview-btn').classList.toggle('active', mode === 'preview');
+        get('panel-raw-btn').classList.toggle('active', mode === 'raw');
+        const isHtml = /\.(html?|svg)$/i.test(panelArtifact.name) || /^\s*(<!DOCTYPE\s*html|<html[\s>])/i.test(panelArtifact.content);
+        const raw = get('panel-raw'), rendered = get('panel-rendered'), frame = get('panel-frame');
+        raw.textContent = panelArtifact.content;
+        if (mode === 'raw') { raw.hidden = false; rendered.hidden = true; frame.hidden = true; return; }
+        raw.hidden = true;
+        if (isHtml) {
+            rendered.hidden = true;
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
+            frame.srcdoc = panelArtifact.content;
+            frame.hidden = false;
+        } else {
+            frame.hidden = true;
+            rendered.hidden = false;
+            renderMarkdown(rendered, panelArtifact.content);
+        }
+    }
+    get('panel-preview-btn').addEventListener('click', () => setPanelMode('preview'));
+    get('panel-raw-btn').addEventListener('click', () => setPanelMode('raw'));
+    get('panel-full-btn').addEventListener('click', () => {
+        const panel = get('artifact-panel');
+        const on = panel.classList.toggle('fs');
+        panel.style.width = '';
+        d.body.classList.toggle('panel-fs', on);
+        get('panel-full-btn').innerHTML = on ? PANEL_MIN : PANEL_MAX;
+        get('panel-full-btn').title = on ? 'Exit full screen' : 'Full screen';
     });
+    get('panel-sidebar-btn').addEventListener('click', toggleSidebar);
+    const panelResizer = get('panel-resizer');
+    let panelDrag = false;
+    panelResizer.addEventListener('mousedown', e => { e.preventDefault(); panelDrag = true; });
+    d.addEventListener('mousemove', e => {
+        if (!panelDrag || !panelArtifact) return;
+        const panel = get('artifact-panel');
+        if (panel.classList.contains('fs')) {
+            panel.classList.remove('fs');
+            d.body.classList.remove('panel-fs');
+            get('panel-full-btn').innerHTML = PANEL_MAX;
+            get('panel-full-btn').title = 'Full screen';
+        }
+        const rect = panel.parentElement.getBoundingClientRect();
+        const width = Math.min(Math.max(rect.right - e.clientX, 380), rect.width);
+        panel.style.width = width + 'px';
+    });
+    d.addEventListener('mouseup', () => { panelDrag = false; });
+
+    const askBtn = get('ask-mandela-btn');
+    const hideAskBtn = () => { askBtn.hidden = true; };
+    d.addEventListener('mouseup', e => {
+        if (askBtn.contains(e.target)) return;
+        setTimeout(() => {
+            const panel = get('artifact-panel');
+            const sel = window.getSelection();
+            if (panel.hidden || !sel || sel.isCollapsed || sel.toString().trim().length < 2 || !get('artifact-panel-body').contains(sel.anchorNode)) { hideAskBtn(); return; }
+            const rect = sel.getRangeAt(0).getBoundingClientRect();
+            askBtn.hidden = false;
+            askBtn.style.left = Math.max(8, Math.min(rect.left + rect.width / 2 - 60, window.innerWidth - 136)) + 'px';
+            askBtn.style.top = (rect.bottom + 6) + 'px';
+        }, 0);
+    });
+    get('artifact-panel-body').addEventListener('scroll', hideAskBtn);
+    askBtn.addEventListener('click', () => {
+        const sel = (window.getSelection() || { toString: () => '' }).toString().trim();
+        hideAskBtn();
+        if (!sel) return;
+        const name = panelArtifact ? panelArtifact.name : '';
+        const quote = sel.length > 300 ? sel.slice(0, 300) + '...' : sel;
+        chatInput.value = 'Regarding "' + quote + '"' + (name ? ' (from ' + name + ')' : '') + ': ';
+        chatInput.focus();
+        updateSendState();
+    });
+    get('panel-close-btn').addEventListener('click', closeArtifactPanel);
 
     function loadProjects() { try { return JSON.parse(localStorage.getItem(PROJECTS_KEY)) || []; } catch { return []; } }
     function saveProjects(list) { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); }
@@ -509,7 +793,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function systemPrompt() {
-        let s = sInstruct ? sInstruct : 'Answer at length. Give detailed, thorough, multi-paragraph responses.';
+        let s = sSys ? sSys : 'Answer at length. Give detailed, thorough, multi-paragraph responses.';
+        if (sInstruct) s += '\n\n' + sInstruct;
         const proj = activeProject();
         if (proj) {
             if (proj.instructions) s += '\n\n' + proj.instructions;
@@ -521,15 +806,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProjectList() {
         const list = loadProjects();
         if (currentProjectId !== null && !list.find(p => p.id === currentProjectId)) currentProjectId = null;
-        const pl = get('project-list');
-        pl.innerHTML = '';
-        list.forEach(p => {
-            const item = d.createElement('span');
-            item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
-            item.textContent = p.name + (p.active ? ' (in use)' : '');
-            item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); });
-            pl.appendChild(item);
-        });
         return list;
     }
 
@@ -557,12 +833,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function renderSidebarProjects() {
+        const list = loadProjects();
+        const wrap = get('sidebar-project-list');
+        wrap.replaceChildren();
+        if (list.length === 0) {
+            const empty = d.createElement('p');
+            empty.className = 'sidebar-empty';
+            empty.textContent = 'No projects yet';
+            wrap.appendChild(empty);
+            return;
+        }
+        list.forEach(p => {
+            const item = d.createElement('button');
+            item.type = 'button';
+            item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
+            item.textContent = p.name;
+            item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); showView('projects'); });
+            wrap.appendChild(item);
+        });
+    }
+
+    renderSidebarProjects();
+
     function renderProjects() {
         const list = renderProjectList();
+        renderSidebarProjects();
         const sel = list.find(p => p.id === currentProjectId) || null;
-        get('projects-empty').hidden = !!sel;
+        get('project-create').hidden = !!sel;
         get('project-editor').hidden = !sel;
-        get('project-files-pane').hidden = !sel;
+        get('project-chat-input').placeholder = sel ? "Start chatting in '" + sel.name + "'..." : 'Start chatting...';
+        get('project-instructions-hint').hidden = !!(sel && sel.instructions);
         if (!sel) return;
         get('project-name').value = sel.name;
         get('project-instructions').value = sel.instructions || '';
@@ -571,14 +872,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     get('projects-nav-btn').addEventListener('click', () => { renderProjects(); showView('projects'); });
-    get('projects-back-btn').addEventListener('click', () => showView('chat'));
 
-    get('new-project-btn').addEventListener('click', () => {
+    function createProjectFromInput() {
+        const name = get('project-create-name').value.trim() || 'Untitled project';
         const list = loadProjects();
-        const p = { id: Date.now(), name: 'Untitled project', instructions: '', files: [], active: false };
+        const p = { id: Date.now(), name: name, instructions: '', files: [], active: false };
         list.push(p);
         saveProjects(list);
+        get('project-create-name').value = '';
         currentProjectId = p.id;
+        renderProjects();
+    }
+    get('project-create-btn').addEventListener('click', createProjectFromInput);
+    get('project-create-name').addEventListener('keydown', e => { if (e.key === 'Enter') createProjectFromInput(); });
+
+    get('new-project-btn').addEventListener('click', () => {
+        currentProjectId = null;
         renderProjects();
     });
 
@@ -589,8 +898,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!p) return;
         p.name = get('project-name').value.trim() || 'Untitled project';
         saveProjects(list);
-        const item = get('project-list').querySelector('.chat-item.active');
-        if (item) item.textContent = p.name + (p.active ? ' (in use)' : '');
+        const item = get('sidebar-project-list').querySelector('.chat-item.active');
+        if (item) item.textContent = p.name;
     });
 
     get('project-instructions').addEventListener('input', () => {
@@ -612,6 +921,33 @@ document.addEventListener('DOMContentLoaded', () => {
         saveProjects(list);
         renderProjects();
     });
+
+    function startProjectChat() {
+        const txt = get('project-chat-input').value.trim();
+        if (!txt) return;
+        get('project-chat-input').value = '';
+        const list = loadProjects();
+        const p = list.find(p => p.id === currentProjectId);
+        if (p && !p.active) {
+            list.forEach(q => { q.active = q.id === p.id; });
+            saveProjects(list);
+        }
+        showView('chat');
+        chatInput.value = txt;
+        chatInput.focus();
+        updateSendState();
+        handleMsg();
+    }
+    get('project-chat-go').addEventListener('click', startProjectChat);
+    get('project-chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') startProjectChat(); });
+
+    get('project-instructions-toggle').addEventListener('click', () => {
+        const ta = get('project-instructions');
+        ta.hidden = !ta.hidden;
+        if (!ta.hidden) ta.focus();
+    });
+
+    get('project-files-add').addEventListener('click', e => { e.stopPropagation(); get('project-file-input').click(); });
 
     get('project-delete-btn').addEventListener('click', async () => {
         if (currentProjectId === null) return;
@@ -676,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const txt = chatInput.value.trim(), file = fileUpload.files[0];
         if (!txt && !file) return;
         if (busy) return;
-        chatInput.value = ''; chatInput.style.height = 'auto';
+        chatInput.value = ''; chatInput.style.height = 'auto'; updateSendState();
         
         let p = txt;
         if (file) {
@@ -696,7 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!sUrl || !sKey) {
             ui.remove();
             const c = appendMsg('ai', "Error: Missing API Context. Please add your API key in Settings.");
-            c.style.color = '#ff6b6b';
+            c.style.color = 'var(--error-color)';
             return;
         }
 
@@ -842,7 +1178,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ui.remove();
             if (skelDiv) skelDiv.remove();
             const c = appendMsg('ai', e.message);
-            c.style.color = '#ff6b6b';
+            c.style.color = 'var(--error-color)';
         } finally {
             busy = false;
         }
