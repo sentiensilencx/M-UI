@@ -485,7 +485,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const ARTIFACTS_KEY = 'm-ui-artifacts';
     const PROJECTS_KEY = 'm-ui-projects';
     const ARTIFACT_RULE = 'When you produce a complete file the user will want to keep (a program, a script, a web page, or a document), put the whole file in one fenced code block and label it: the info line right after the three backticks must start with artifact:name= followed by a filename with the right extension. Example:\n\n```artifact:name=index.html\n<!DOCTYPE html>\n<html>...full file...\n</html>\n```\n\nOne labelled block per file, with the full file contents inside and no placeholders, and no language word before the label. Do not use it for short snippets.';
-    const TOOL_DEFS = [{ type: 'function', function: { name: 'read_project_file', description: 'Read the full text contents of one file from the active project. Use this whenever you need to look inside a file the user added to the project.', parameters: { type: 'object', properties: { name: { type: 'string', description: 'The exact file name, e.g. notes.md' } }, required: ['name'] } } }];
+    const PROJECT_FILE_TOOL = { type: 'function', function: { name: 'read_project_file', description: 'Read the full text contents of one file from the active project. Use this whenever you need to look inside a file the user added to the project.', parameters: { type: 'object', properties: { name: { type: 'string', description: 'The exact file name, e.g. notes.md' } }, required: ['name'] } } };
+    const WEB_SEARCH_TOOL = { type: 'function', function: { name: 'web_search', description: 'Search the web. Returns short text snippets with source URLs. Use this whenever the answer may depend on recent events, current facts, or anything outside your own knowledge.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'The search query' } }, required: ['query'] } } };
+
+    async function doWebSearch(query) {
+        const enc = encodeURIComponent(query || '');
+        const out = [];
+        const ddg = fetch('https://api.duckduckgo.com/?q=' + enc + '&format=json&no_html=1&skip_disambig=1').then(r => r.json()).catch(() => null);
+        const wiki = fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + enc + '&format=json&origin=*&srlimit=5').then(r => r.json()).catch(() => null);
+        const [dg, wk] = await Promise.all([ddg, wiki]);
+        if (dg) {
+            if (dg.AbstractText) out.push('DuckDuckGo: ' + dg.AbstractText + (dg.AbstractURL ? ' (source: ' + dg.AbstractURL + ')' : ''));
+            const walk = ts => (ts || []).forEach(t => {
+                if (t.Topics) walk(t.Topics);
+                else if (t.Text && t.FirstURL && out.length < 8) out.push('- ' + t.Text + ' (source: ' + t.FirstURL + ')');
+            });
+            walk(dg.RelatedTopics);
+        }
+        if (wk && wk.query && wk.query.search) {
+            wk.query.search.forEach(x => {
+                if (out.length < 10) out.push('- Wikipedia: ' + x.title + ' - ' + String(x.snippet || '').replace(/<[^>]+>/g, '') + ' (source: https://en.wikipedia.org/?curid=' + x.pageid + ')');
+            });
+        }
+        return out.length ? ('Web search results for "' + query + '":' + String.fromCharCode(10) + out.join(String.fromCharCode(10))) : ('No results found for "' + query + '".');
+    }
 
     function loadArts() { try { return JSON.parse(localStorage.getItem(ARTIFACTS_KEY)) || []; } catch { return []; } }
     function saveArts(list) { localStorage.setItem(ARTIFACTS_KEY, JSON.stringify(list)); }
@@ -1087,11 +1110,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 scrollBottom(false);
             };
+            let toolsDropped = false;
             while (true) {
                 rounds++;
-                if (rounds > 6) throw new Error('The AI tried to read too many project files in one reply.');
+                if (rounds > 6) throw new Error('The AI made too many tool calls in one reply.');
                 const bodyObj = { model: sModel, stream: true, messages: history };
-                if (proj && proj.files && proj.files.length && !attachContents) bodyObj.tools = TOOL_DEFS;
+                if (!toolsDropped) {
+                    const defs = [WEB_SEARCH_TOOL];
+                    if (proj && proj.files && proj.files.length && !attachContents) defs.push(PROJECT_FILE_TOOL);
+                    bodyObj.tools = defs;
+                }
                 const res = await fetch(fUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sKey}` },
@@ -1100,8 +1128,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (!res.ok) {
                     if (bodyObj.tools && [400, 404, 415, 422].includes(res.status)) {
-                        attachContents = true;
-                        history[0] = { role: 'system', content: sys + '\n\nProject file contents:\n\n' + proj.files.map(f => '--- file: ' + f.name + ' ---\n' + fileText(f)).join('\n\n') };
+                        toolsDropped = true;
+                        if (proj && proj.files && proj.files.length && !attachContents) {
+                            attachContents = true;
+                            history[0] = { role: 'system', content: sys + '\n\nProject file contents:\n\n' + proj.files.map(f => '--- file: ' + f.name + ' ---\n' + fileText(f)).join('\n\n') };
+                        }
                         continue;
                     }
                     let err = `HTTP ${res.status}: Server Error`;
@@ -1159,13 +1190,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 tcs = tcs.filter(Boolean);
                 if (tcs.length) {
                     history.push({ role: 'assistant', content: reply || null, tool_calls: tcs.map(tc => ({ id: tc.id, type: 'function', function: { name: tc.name, arguments: tc.arguments || '{}' } })) });
-                    tcs.forEach(tc => {
+                    for (const tc of tcs) {
                         let args = {};
                         try { args = JSON.parse(tc.arguments || '{}'); } catch { }
-                        const want = typeof args.name === 'string' ? args.name : '';
-                        const f = proj && proj.files ? proj.files.find(x => x.name === want) : null;
-                        history.push({ role: 'tool', tool_call_id: tc.id, content: f ? fileText(f) : 'No file named "' + want + '" in this project. Available files: ' + ((proj && proj.files) ? proj.files.map(x => x.name).join(', ') : 'none') });
-                    });
+                        let content;
+                        if (tc.name === 'web_search') {
+                            const q = typeof args.query === 'string' ? args.query : '';
+                            if (q) { ensureTrace(); reasoning += (reasoning ? String.fromCharCode(10) : '') + '[web search] ' + q; paint(true); }
+                            content = await doWebSearch(q);
+                        } else {
+                            const want = typeof args.name === 'string' ? args.name : '';
+                            const f = proj && proj.files ? proj.files.find(x => x.name === want) : null;
+                            content = f ? fileText(f) : 'No file named "' + want + '" in this project. Available files: ' + ((proj && proj.files) ? proj.files.map(x => x.name).join(', ') : 'none');
+                        }
+                        history.push({ role: 'tool', tool_call_id: tc.id, content: content });
+                    }
                     continue;
                 }
                 if (!reply && !reasoning) throw new Error('HTTP 200: Empty response from the server.');
