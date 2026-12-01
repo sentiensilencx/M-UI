@@ -790,15 +790,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProjectList() {
         const list = loadProjects();
         if (currentProjectId !== null && !list.find(p => p.id === currentProjectId)) currentProjectId = null;
-        const pl = get('project-list');
-        pl.innerHTML = '';
-        list.forEach(p => {
-            const item = d.createElement('span');
-            item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
-            item.textContent = p.name + (p.active ? ' (in use)' : '');
-            item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); });
-            pl.appendChild(item);
-        });
         return list;
     }
 
@@ -882,8 +873,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!p) return;
         p.name = get('project-name').value.trim() || 'Untitled project';
         saveProjects(list);
-        const item = get('project-list').querySelector('.chat-item.active');
-        if (item) item.textContent = p.name + (p.active ? ' (in use)' : '');
+        const item = get('sidebar-project-list').querySelector('.chat-item.active');
+        if (item) item.textContent = p.name;
     });
 
     get('project-instructions').addEventListener('input', () => {

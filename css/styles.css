@@ -1934,6 +1934,18 @@ textarea:focus-visible {
     flex-shrink: 0;
 }
 
+.view-new-project-btn {
+    margin: 0 0 0 auto;
+    border-style: solid;
+    border-color: var(--border-hairline);
+    color: var(--text-primary);
+}
+
+.view-new-project-btn:hover {
+    background: var(--hover-color);
+    border-color: var(--border-color);
+}
+
 .view-layout {
     flex: 1;
     min-height: 0;
