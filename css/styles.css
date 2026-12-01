@@ -379,6 +379,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 
 .message {
     display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 765px;
 }
@@ -388,7 +389,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 }
 
 .user-message {
-    justify-content: flex-end;
+    align-items: flex-end;
 }
 
 .message-content {
@@ -415,8 +416,8 @@ body.sidebar-hidden #topbar-toggle-btn {
 
 .msg-actions {
     display: flex;
-    gap: 4px;
-    margin-top: 6px;
+    gap: 6px;
+    margin-top: 4px;
     opacity: 0;
     transition: opacity 0.15s ease;
 }
@@ -434,7 +435,7 @@ body.sidebar-hidden #topbar-toggle-btn {
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
-    padding: 4px;
+    padding: 4px 6px;
     border-radius: 6px;
     display: inline-flex;
     align-items: center;
