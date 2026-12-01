@@ -2012,3 +2012,38 @@ textarea:focus-visible {
         width: 130px;
     }
 }
+
+
+/* Refined chat surfaces, clearer navigation, and restrained section transitions. */
+:root {
+    --bg-sidebar: #141413;
+    --bg-main: #171716;
+    --text-primary: #efeeeb;
+    --text-secondary: #a5a39d;
+    --hover-color: #242423;
+    --border-color: rgba(239, 238, 235, 0.12);
+    --border-hairline: rgba(239, 238, 235, 0.07);
+    --error-color: #e27b5c;
+}
+
+.sidebar { width: 264px; padding: 14px 12px; border-right-color: var(--border-hairline); }
+.side-item { display:flex; align-items:center; width:100%; gap:10px; padding:9px 10px; border:0; border-radius:8px; background:transparent; color:var(--text-secondary); text-align:left; font-size:13px; cursor:pointer; transition:background-color 120ms ease,color 120ms ease; }
+.side-item:hover,.side-item.active { color:var(--text-primary); background:var(--hover-color); }
+.side-item:focus-visible,button:focus-visible { outline:2px solid #c87a5d; outline-offset:2px; }
+.chat-container,.chat-column { background:var(--bg-main); }
+.chat-topbar,.view-topbar { min-height:48px; border-bottom:1px solid var(--border-hairline); }
+.ai-message .message-content { max-width:760px; font-family:'Ovo',Georgia,serif; font-size:17px; line-height:1.62; }
+.user-message .message-content { max-width:min(78%,620px); padding:11px 16px; border:1px solid var(--border-hairline); border-radius:16px; background:#222221; }
+.greeting { max-width:760px; }
+.greeting-row { font-family:'Ovo',Georgia,serif; font-size:clamp(28px,4vw,36px); letter-spacing:-0.025em; }
+.hint-chip { border-color:var(--border-hairline); border-radius:10px; background:#1b1b1a; transition:background-color 120ms ease,border-color 120ms ease; }
+.hint-chip:hover { background:#242423; border-color:var(--border-color); }
+.input-area { padding-bottom:max(18px,env(safe-area-inset-bottom)); }
+.input-wrapper { border:1px solid rgba(239,238,235,.14); border-radius:15px; background:var(--bg-input); box-shadow:0 8px 28px rgba(0,0,0,.12); transition:border-color 120ms ease,box-shadow 120ms ease; }
+.input-wrapper:focus-within { border-color:rgba(239,238,235,.26); box-shadow:0 0 0 3px rgba(239,238,235,.035); }
+.send-btn:not(:disabled) { background:#c86f50; color:#171716; }
+.main-view:not([hidden]) { animation:section-enter 140ms ease-out both; }
+@keyframes section-enter { from { opacity:.72; } to { opacity:1; } }
+@keyframes dialog-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+@keyframes dialog-out { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(2px); } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }

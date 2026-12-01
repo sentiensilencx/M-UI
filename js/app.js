@@ -258,6 +258,22 @@ document.addEventListener('DOMContentLoaded', () => {
         get('artifacts-nav-btn').classList.toggle('active', name === 'artifacts');
     }
 
+    const promptStarters = {
+        'Explain a concept': 'Explain this concept: ',
+        'Help me study': 'Help me study this topic: ',
+        'Brainstorm ideas': 'Brainstorm ideas for: ',
+        'Write a web page': 'Help me write a web page for: '
+    };
+    d.querySelectorAll('.hint-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            chatInput.value = promptStarters[chip.textContent.trim()] || '';
+            chatInput.focus();
+            chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+            updateSendState();
+        });
+    });
+
+
     function appendMsg(role, text, reasoning, thinkLabel) {
         const g = d.querySelector('.greeting');
         if (g && g.style.display !== 'none') { g.style.display = 'none'; }
