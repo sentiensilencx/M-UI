@@ -522,8 +522,21 @@ body.sidebar-hidden #topbar-toggle-btn {
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
-    font-size: 13px;
+    font-size: 14px;
     padding: 2px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.thinking-toggle svg {
+    width: 12px;
+    height: 12px;
+    transition: transform 0.2s ease;
+}
+
+.thinking-toggle.open svg {
+    transform: rotate(90deg);
 }
 
 .thinking-toggle:hover {
@@ -544,7 +557,7 @@ body.sidebar-hidden #topbar-toggle-btn {
     padding: 10px 12px;
     border-left: 2px solid var(--border-color);
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
     white-space: pre-wrap;
 }

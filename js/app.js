@@ -208,6 +208,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return -1;
     }
 
+    function scrollBottom(force) {
+        const near = messagesArea.scrollHeight - messagesArea.scrollTop - messagesArea.clientHeight < 80;
+        if (force || near) messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
     function appendMsg(role, text, reasoning, thinkLabel) {
         const g = d.querySelector('.greeting');
         if (g && g.style.display !== 'none') { g.style.display = 'none'; }
@@ -218,9 +223,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (role === 'ai') {
             if (reasoning) {
                 const wrap = d.createElement('div'); wrap.className = 'thinking-block';
-                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.textContent = thinkLabel || 'Thinking';
+                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle'; head.innerHTML = (thinkLabel || 'Thinking') + ' ' + THINK_CHEV;
                 const trace = d.createElement('div'); trace.className = 'thinking-trace'; trace.hidden = true; trace.textContent = reasoning;
-                head.addEventListener('click', () => { trace.hidden = !trace.hidden; });
+                head.addEventListener('click', () => { trace.hidden = !trace.hidden; head.classList.toggle('open', !trace.hidden); });
                 wrap.appendChild(head); wrap.appendChild(trace);
                 c.appendChild(wrap);
             }
@@ -243,7 +248,8 @@ document.addEventListener('DOMContentLoaded', () => {
             bar.appendChild(re);
         }
         div.appendChild(bar);
-        messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
+        messagesArea.appendChild(div);
+        scrollBottom(role === 'user');
         return c;
     }
 
@@ -253,7 +259,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const div = d.createElement('div'), c = d.createElement('div');
         div.className = 'message ai-message'; c.className = 'thinking-indicator';
         c.textContent = thinkWord;
-        div.appendChild(c); messagesArea.appendChild(div); messagesArea.scrollTop = messagesArea.scrollHeight;
+        div.appendChild(c); messagesArea.appendChild(div);
+        scrollBottom(false);
         return div;
     }
 
@@ -374,6 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let busy = false;
     let thinkWord = 'Thinking';
+    const THINK_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
     let confirmResolve = null;
 
     function askConfirm(text) {
@@ -501,9 +509,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 ensureSkeleton();
                 if (traceEl) return;
                 const wrapEl = d.createElement('div'); wrapEl.className = 'thinking-block';
-                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle glimmer'; head.textContent = thinkWord;
+                const head = d.createElement('button'); head.type = 'button'; head.className = 'thinking-toggle glimmer'; head.innerHTML = thinkWord + ' ' + THINK_CHEV;
                 traceEl = d.createElement('div'); traceEl.className = 'thinking-trace'; traceEl.hidden = true;
-                head.addEventListener('click', () => { traceEl.hidden = !traceEl.hidden; });
+                head.addEventListener('click', () => { traceEl.hidden = !traceEl.hidden; head.classList.toggle('open', !traceEl.hidden); });
                 wrapEl.appendChild(head); wrapEl.appendChild(traceEl);
                 box.insertBefore(wrapEl, bodyEl);
             };
@@ -522,7 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     renderMarkdown(tailEl, reply.slice(paintedTo));
                 }
-                messagesArea.scrollTop = messagesArea.scrollHeight;
+                scrollBottom(false);
             };
             while (true) {
                 const chunk = await reader.read();
