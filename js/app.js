@@ -22,18 +22,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const CHATS_KEY = 'm-ui-chats';
     const SETTINGS_KEY = 'm-ui-settings';
     const instructInput = get('ai-instructions');
+    const sysInput = get('sys-prompt');
 
-    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
+    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
         sInstruct = st.instructions || '';
+        sSys = st.sys || '';
         if (st.aiFont) aiFont = st.aiFont;
         if (st.uiFont) uiFont = st.uiFont; else if (st.uiTextFont) uiFont = 'finlandica-text';
         if (st.thinkFont) thinkFont = st.thinkFont;
         apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName;
     } catch { }
     instructInput.value = sInstruct;
+    sysInput.value = sSys;
     const aiFontRadio = d.querySelector(`input[name="ai-font"][value="${aiFont}"]`);
     if (aiFontRadio) aiFontRadio.checked = true;
     const uiFontRadio = d.querySelector(`input[name="ui-font"][value="${uiFont}"]`);
@@ -90,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const markDirty = () => { startBtn.style.display = 'inline-flex'; };
-    [apiUrl, apiModel, apiKey, nameInput, instructInput].forEach(el => el.addEventListener('input', markDirty));
+    [apiUrl, apiModel, apiKey, nameInput, instructInput, sysInput].forEach(el => el.addEventListener('input', markDirty));
     d.querySelectorAll('input[name="api-provider"], input[name="ai-font"], input[name="ui-font"], input[name="think-font"]').forEach(el => el.addEventListener('change', markDirty));
 
     function closeSettings() {
@@ -134,6 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sUrl = u; sKey = k; sModel = m;
             sName = nameInput.value.trim();
             sInstruct = instructInput.value.trim();
+            sSys = sysInput.value.trim();
             const chosenFont = d.querySelector('input[name="ai-font"]:checked');
             aiFont = chosenFont ? chosenFont.value : 'ovo';
             const uiChoice = d.querySelector('input[name="ui-font"]:checked');
@@ -141,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const thinkChoice = d.querySelector('input[name="think-font"]:checked');
             thinkFont = thinkChoice ? thinkChoice.value : 'finlandica';
             applyFonts();
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, sys: sSys, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
             updateGreeting();
             updateModelLabel();
             startBtn.style.display = 'none';
@@ -166,8 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. CONTROLS
     get('restart-btn').addEventListener('click', () => {
-        sUrl = sKey = sModel = sName = sInstruct = ''; // Zero-Knowledge Flush
-        apiKey.value = nameInput.value = instructInput.value = '';
+        sUrl = sKey = sModel = sName = sInstruct = sSys = ''; // Zero-Knowledge Flush
+        apiKey.value = nameInput.value = instructInput.value = sysInput.value = '';
         aiFont = 'ovo'; uiFont = 'finlandica'; thinkFont = 'finlandica';
         const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
         if (defaultFontRadio) defaultFontRadio.checked = true;
@@ -263,7 +267,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 c.appendChild(wrap);
             }
             const body = d.createElement('div');
-            renderMarkdown(body, text);
+            const segs = artifactSegments(text);
+            if (segs) {
+                segs.forEach(sg => {
+                    if (sg.artifact) body.appendChild(artifactCard(sg.artifact.name, sg.artifact.content));
+                    else if (sg.text.trim()) { const b = d.createElement('div'); renderMarkdown(b, sg.text); body.appendChild(b); }
+                });
+            } else renderMarkdown(body, text);
             if (typeof hljs !== 'undefined') body.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
             c.appendChild(body);
         } else renderMarkdown(c, text);
@@ -456,21 +466,25 @@ document.addEventListener('DOMContentLoaded', () => {
     function loadArts() { try { return JSON.parse(localStorage.getItem(ARTIFACTS_KEY)) || []; } catch { return []; } }
     function saveArts(list) { localStorage.setItem(ARTIFACTS_KEY, JSON.stringify(list)); }
 
-    function extractArtifacts(reply) {
+    function parseArtifacts(reply) {
         const found = [];
         let m;
         const reTag = /```[ \t]*(?:[a-zA-Z0-9+#._-]+[ \t]+)?artifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
-        while ((m = reTag.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2] });
+        while ((m = reTag.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2], start: m.index, end: m.index + m[0].length });
         const reInner = /```[ \t]*[a-zA-Z0-9+#._-]*[ \t]*\r?\nartifact:name=([^\n\r]+)[ \t]*\r?\n([\s\S]*?)```/g;
-        while ((m = reInner.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2] });
+        while ((m = reInner.exec(reply)) !== null) found.push({ name: m[1].trim(), content: m[2], start: m.index, end: m.index + m[0].length });
         if (!found.length) {
             const reHtml = /```[ \t]*[a-zA-Z0-9+#._-]*[ \t]*\r?\n(<!DOCTYPE\s*html[\s\S]*?)```/gi;
             while ((m = reHtml.exec(reply)) !== null) {
                 const t = m[1].match(/<title>([^<]*)<\/title>/i);
-                found.push({ name: ((t && t[1].trim()) || 'page') + '.html', content: m[1] });
+                found.push({ name: ((t && t[1].trim()) || 'page') + '.html', content: m[1], start: m.index, end: m.index + m[0].length });
             }
         }
-        found.forEach((a, i) => {
+        return found;
+    }
+
+    function extractArtifacts(reply) {
+        parseArtifacts(reply).forEach((a, i) => {
             if (!a.name || !a.content.trim()) return;
             const list = loadArts();
             const existing = list.find(x => x.name === a.name);
@@ -478,6 +492,20 @@ document.addEventListener('DOMContentLoaded', () => {
             else list.push({ id: Date.now() + i, name: a.name, content: a.content, ts: Date.now() });
             saveArts(list);
         });
+    }
+
+    function artifactSegments(reply) {
+        const found = parseArtifacts(reply).filter(a => a.name && a.content.trim()).sort((a, b) => a.start - b.start);
+        if (!found.length) return null;
+        const segs = [];
+        let pos = 0;
+        found.forEach(a => {
+            if (a.start > pos) segs.push({ text: reply.slice(pos, a.start) });
+            segs.push({ artifact: { name: a.name, content: a.content } });
+            pos = a.end;
+        });
+        if (pos < reply.length) segs.push({ text: reply.slice(pos) });
+        return segs;
     }
 
     let currentArtifact = null;
@@ -529,16 +557,73 @@ document.addEventListener('DOMContentLoaded', () => {
     get('artifacts-nav-btn').addEventListener('click', () => { currentArtifact = null; renderArtifacts(); showView('artifacts'); });
     get('artifacts-back-btn').addEventListener('click', () => showView('chat'));
 
-    get('artifact-download-btn').addEventListener('click', () => {
-        if (!currentArtifact) return;
-        const blob = new Blob([currentArtifact.content], { type: 'text/plain' });
+    function downloadArtifact(name, content) {
+        const blob = new Blob([content], { type: 'text/plain' });
         const a = d.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = currentArtifact.name;
+        a.download = name;
         d.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function artifactCard(name, content) {
+        const card = d.createElement('div'); card.className = 'artifact-card';
+        card.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+        const info = d.createElement('span'); info.className = 'artifact-card-info';
+        const nm = d.createElement('span'); nm.className = 'artifact-card-name'; nm.textContent = name;
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        const sub = d.createElement('span'); sub.className = 'artifact-card-sub'; sub.textContent = 'Document - ' + (ext ? ext.toUpperCase() : 'FILE');
+        info.appendChild(nm); info.appendChild(sub);
+        const btn = d.createElement('button'); btn.type = 'button'; btn.className = 'artifact-card-btn'; btn.textContent = 'Download';
+        btn.addEventListener('click', e => { e.stopPropagation(); downloadArtifact(name, content); });
+        card.appendChild(info); card.appendChild(btn);
+        card.addEventListener('click', () => openArtifactPanel({ name: name, content: content }));
+        return card;
+    }
+
+    let panelArtifact = null;
+    function openArtifactPanel(a) {
+        panelArtifact = a;
+        get('panel-title').textContent = a.name;
+        get('panel-preview-btn').classList.add('active');
+        get('panel-raw-btn').classList.remove('active');
+        setPanelMode('preview');
+        get('artifact-panel').hidden = false;
+    }
+    function closeArtifactPanel() {
+        panelArtifact = null;
+        get('artifact-panel').hidden = true;
+        get('panel-frame').removeAttribute('srcdoc');
+    }
+    function setPanelMode(mode) {
+        if (!panelArtifact) return;
+        get('panel-preview-btn').classList.toggle('active', mode === 'preview');
+        get('panel-raw-btn').classList.toggle('active', mode === 'raw');
+        const isHtml = /\.(html?|svg)$/i.test(panelArtifact.name) || /^\s*(<!DOCTYPE\s*html|<html[\s>])/i.test(panelArtifact.content);
+        const raw = get('panel-raw'), rendered = get('panel-rendered'), frame = get('panel-frame');
+        raw.textContent = panelArtifact.content;
+        if (mode === 'raw') { raw.hidden = false; rendered.hidden = true; frame.hidden = true; return; }
+        raw.hidden = true;
+        if (isHtml) {
+            rendered.hidden = true;
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
+            frame.srcdoc = panelArtifact.content;
+            frame.hidden = false;
+        } else {
+            frame.hidden = true;
+            rendered.hidden = false;
+            renderMarkdown(rendered, panelArtifact.content);
+        }
+    }
+    get('panel-preview-btn').addEventListener('click', () => setPanelMode('preview'));
+    get('panel-raw-btn').addEventListener('click', () => setPanelMode('raw'));
+    get('panel-close-btn').addEventListener('click', closeArtifactPanel);
+
+    get('artifact-download-btn').addEventListener('click', () => {
+        if (!currentArtifact) return;
+        downloadArtifact(currentArtifact.name, currentArtifact.content);
     });
 
     get('artifact-delete-btn').addEventListener('click', async () => {
@@ -564,7 +649,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function systemPrompt() {
-        let s = sInstruct ? sInstruct : 'Answer at length. Give detailed, thorough, multi-paragraph responses.';
+        let s = sSys ? sSys : 'Answer at length. Give detailed, thorough, multi-paragraph responses.';
+        if (sInstruct) s += '\n\n' + sInstruct;
         const proj = activeProject();
         if (proj) {
             if (proj.instructions) s += '\n\n' + proj.instructions;

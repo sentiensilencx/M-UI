@@ -85,6 +85,23 @@
                 </button>
             </div>
         </div>
+        <aside class="artifact-panel" id="artifact-panel" hidden>
+            <header class="artifact-panel-topbar">
+                <span class="chat-title" id="panel-title"></span>
+                <div class="panel-modes">
+                    <button class="mode-btn active" id="panel-preview-btn" type="button">Preview</button>
+                    <button class="mode-btn" id="panel-raw-btn" type="button">Raw</button>
+                </div>
+                <button class="icon-btn" id="panel-close-btn" title="Close panel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </header>
+            <div class="artifact-panel-body">
+                <div id="panel-rendered" hidden></div>
+                <pre id="panel-raw" hidden></pre>
+                <iframe id="panel-frame" hidden title="Artifact preview"></iframe>
+            </div>
+        </aside>
         <section class="main-view" id="projects-view" hidden>
             <header class="view-topbar">
                 <button class="icon-btn" id="projects-back-btn" title="Back to chat">
@@ -195,7 +212,11 @@
                             <input type="text" id="user-name" placeholder="Shown in the greeting" autocomplete="off">
                         </div>
                         <div class="form-group">
-                            <label>AI instructions</label>
+                            <label>System prompt</label>
+                            <textarea id="sys-prompt" rows="3" placeholder="The system message sent with every request. Leave empty for the default: Answer at length, detailed and thorough."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Your preferences</label>
                             <textarea id="ai-instructions" rows="3" placeholder="How should the AI talk? e.g. Be brief and formal..."></textarea>
                         </div>
                         <div class="form-group">
