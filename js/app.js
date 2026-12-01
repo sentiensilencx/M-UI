@@ -241,6 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showView(name) {
         const isChat = name === 'chat';
+        get('chat-column').hidden = !isChat;
         d.querySelector('.chat-topbar').hidden = !isChat;
         messagesArea.hidden = !isChat;
         inputArea.hidden = !isChat;
