@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function updateGreeting() {
-        greetingName.textContent = sName ? `Hi, ${sName}!` : 'Hi, there!';
+        greetingName.textContent = presetMessage();
     }
 
     function updateModelLabel() {
@@ -329,24 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (h < 22) return sName ? 'Good evening, ' + sName : 'Good evening.';
         return 'Late working?';
     }
-    function renderHints() {
-        const holder = get('greeting-hints');
-        if (!holder) return;
-        holder.textContent = '';
-        const chip = d.createElement('button');
-        chip.type = 'button';
-        chip.className = 'hint-chip';
-        chip.textContent = presetMessage();
-        chip.addEventListener('click', () => {
-            chatInput.value = chip.textContent;
-            chatInput.focus();
-            chatInput.dispatchEvent(new Event('input', { bubbles: true }));
-            updateSendState();
-        });
-        holder.appendChild(chip);
-    }
-    renderHints();
-    setInterval(renderHints, 60000);
+    setInterval(updateGreeting, 60000);
 
 
     function appendMsg(role, text, reasoning, thinkLabel) {
