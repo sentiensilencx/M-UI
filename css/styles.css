@@ -644,13 +644,12 @@ body.sidebar-hidden #topbar-toggle-btn {
 }
 
 .web-search-box {
-    width: fit-content;
-    max-width: 100%;
+    width: 100%;
     border: 1px solid var(--border-hairline);
     border-radius: 8px;
     background-color: var(--bg-main);
     margin: 4px 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-secondary);
     overflow: hidden;
 }
@@ -697,6 +696,12 @@ body.sidebar-hidden #topbar-toggle-btn {
     align-items: center;
     gap: 8px;
     min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.web-search-row:hover span:last-child {
+    text-decoration: underline;
 }
 
 .web-search-row img,

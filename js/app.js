@@ -495,9 +495,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } }
 
     function webSearchRow(q, domain) {
-        const row = d.createElement('div');
+        const row = d.createElement(domain ? 'a' : 'div');
         row.className = 'web-search-row';
         row.title = domain || q;
+        if (domain) {
+            row.href = 'https://' + domain;
+            row.target = '_blank';
+            row.rel = 'noopener noreferrer';
+        }
         const img = d.createElement('img');
         img.src = 'https://icons.duckduckgo.com/ip3/' + domain + '.ico';
         img.alt = '';
@@ -520,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const head = d.createElement('button');
         head.type = 'button';
         head.className = 'web-search-head';
-        head.innerHTML = GLOBE_SVG + '<span>Surfing the web</span>' + THINK_CHEV;
+        head.innerHTML = GLOBE_SVG + '<span>Searching the web</span>' + THINK_CHEV;
         const list = d.createElement('div');
         list.className = 'web-search-list';
         list.hidden = true;
