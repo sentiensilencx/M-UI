@@ -108,7 +108,68 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     get('settings-btn').addEventListener('click', openSettings);
-    get('close-settings-btn').addEventListener('click', closeSettings);    get('model-btn').addEventListener('click', openSettings);
+    get('close-settings-btn').addEventListener('click', closeSettings);
+
+    // MODEL PICKER
+    const modelMenu = get('model-menu');
+    function closeModelMenu() { modelMenu.hidden = true; }
+    function positionModelMenu() {
+        const r = get('model-btn').getBoundingClientRect();
+        modelMenu.style.left = Math.max(8, r.left) + 'px';
+        modelMenu.style.bottom = (d.documentElement.clientHeight - r.top + 8) + 'px';
+    }
+    get('model-btn').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!modelMenu.hidden) { closeModelMenu(); return; }
+        positionModelMenu();
+        modelMenu.textContent = '';
+        const loading = d.createElement('button');
+        loading.type = 'button';
+        loading.disabled = true;
+        loading.textContent = 'Loading models\u2026';
+        modelMenu.appendChild(loading);
+        modelMenu.hidden = false;
+        let list = [];
+        try {
+            const res = await fetch(sUrl.replace(/\/+$/, '') + '/models', { headers: sKey ? { 'Authorization': 'Bearer ' + sKey } : {} });
+            if (res.ok) {
+                const j = await res.json();
+                list = (j.data || j.models || []).map(x => typeof x === 'string' ? x : x.id).filter(Boolean);
+            }
+        } catch { }
+        if (modelMenu.hidden) return;
+        modelMenu.textContent = '';
+        if (!list.length) {
+            const err = d.createElement('button');
+            err.type = 'button';
+            err.disabled = true;
+            err.textContent = 'No models found \u2014 check URL/key in Settings.';
+            modelMenu.appendChild(err);
+            return;
+        }
+        if (sModel && !list.includes(sModel)) list.unshift(sModel);
+        list.forEach(id => {
+            const b = d.createElement('button');
+            b.type = 'button';
+            b.textContent = id;
+            b.title = id;
+            if (id === sModel) b.classList.add('current');
+            b.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                sModel = id;
+                modelName.textContent = id;
+                apiModel.value = id;
+                try {
+                    const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+                    st.model = id;
+                    localStorage.setItem(SETTINGS_KEY, JSON.stringify(st));
+                } catch { }
+                closeModelMenu();
+            });
+            modelMenu.appendChild(b);
+        });
+    });
+    modelMenu.addEventListener('click', e => e.stopPropagation());
 
     // Sidebar toggle
     const sidebar = d.querySelector('.sidebar');
@@ -213,7 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSendState();
     chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleMsg(); } });
     get('send-btn').addEventListener('click', () => handleMsg());
-    d.querySelectorAll('.hint-chip').forEach(chip => chip.addEventListener('click', () => { chatInput.value = chip.textContent; chatInput.focus(); updateSendState(); }));
 
     attachBtn.addEventListener('click', () => fileUpload.click());
     fileUpload.addEventListener('change', function() {
@@ -261,20 +321,32 @@ document.addEventListener('DOMContentLoaded', () => {
         get('artifacts-nav-btn').classList.toggle('active', name === 'artifacts');
     }
 
-    const promptStarters = {
-        'Explain a concept': 'Explain this concept: ',
-        'Help me study': 'Help me study this topic: ',
-        'Brainstorm ideas': 'Brainstorm ideas for: ',
-        'Write a web page': 'Help me write a web page for: '
-    };
-    d.querySelectorAll('.hint-chip').forEach(chip => {
+    function presetMessage() {
+        const h = new Date().getHours();
+        if (h < 6) return 'Hello, night owl.';
+        if (h < 12) return 'Mandela and Chai time?';
+        if (h < 18) return "Let's noodle";
+        if (h < 22) return sName ? 'Good evening, ' + sName : 'Good evening.';
+        return 'Late working?';
+    }
+    function renderHints() {
+        const holder = get('greeting-hints');
+        if (!holder) return;
+        holder.textContent = '';
+        const chip = d.createElement('button');
+        chip.type = 'button';
+        chip.className = 'hint-chip';
+        chip.textContent = presetMessage();
         chip.addEventListener('click', () => {
-            chatInput.value = promptStarters[chip.textContent.trim()] || '';
+            chatInput.value = chip.textContent;
             chatInput.focus();
             chatInput.dispatchEvent(new Event('input', { bubbles: true }));
             updateSendState();
         });
-    });
+        holder.appendChild(chip);
+    }
+    renderHints();
+    setInterval(renderHints, 60000);
 
 
     function appendMsg(role, text, reasoning, thinkLabel) {
@@ -465,9 +537,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (confirmResolve) { confirmResolve(v); confirmResolve = null; }
     }
 
-    d.addEventListener('click', closeChatMenu);
+    d.addEventListener('click', () => { closeChatMenu(); closeModelMenu(); });
     d.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !get('confirm-modal').hidden) settleConfirm(false);
+        if (e.key === 'Escape') {
+            closeModelMenu();
+            if (!get('confirm-modal').hidden) settleConfirm(false);
+        }
     });
     get('confirm-ok-btn').addEventListener('click', () => settleConfirm(true));
     get('confirm-cancel-btn').addEventListener('click', () => settleConfirm(false));

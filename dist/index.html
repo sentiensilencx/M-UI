@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://api.fontshare.com">
     <link href="https://fonts.googleapis.com/css2?family=Fenix&family=Finlandica:wght@400;500;600;700&family=Finlandica+Text:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=sentient@400,500,700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="/assets/index-BDMOxD0-.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-C_P1QKoq.css">
+  <script type="module" crossorigin src="/assets/index-LOI9dXWh.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BKI5rZuJ.css">
 </head>
 <body> 
 
@@ -68,12 +68,7 @@
                     <img class="greeting-icon" src="/assets/mandala-D_IM48Jc.png" alt="">
                     <span id="greeting-name">Hi, there!</span>
                 </div>
-                <div class="greeting-hints">
-                    <button class="hint-chip" type="button">Explain a concept</button>
-                    <button class="hint-chip" type="button">Help me study</button>
-                    <button class="hint-chip" type="button">Brainstorm ideas</button>
-                    <button class="hint-chip" type="button">Write a web page</button>
-                </div>
+                <div class="greeting-hints" id="greeting-hints"></div>
             </div>
         </div>
 
@@ -95,6 +90,7 @@
                     </button>
                 </div>
             </div>
+            <div id="model-menu" hidden></div>
             <div class="file-preview" id="file-preview" style="display: none;">
                 <span id="file-name">filename.txt</span>
                 <button class="icon-btn remove-file-btn" id="remove-file-btn">
