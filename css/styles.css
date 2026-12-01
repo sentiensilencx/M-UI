@@ -1163,6 +1163,16 @@ textarea {
     cursor: pointer;
 }
 
+.settings-error {
+    color: #d98c8c;
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+.settings-error[hidden] {
+    display: none;
+}
+
 .save-btn {
     padding: 6px 14px;
     background-color: var(--text-primary);

@@ -88,13 +88,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     restoreProvider();
 
+    const settingsError = get('settings-error');
+    function showSettingsError(text) {
+        settingsError.textContent = text;
+        settingsError.hidden = false;
+    }
+    function hideSettingsError() { settingsError.hidden = true; }
+
     function openSettings() {
         settingsModal.classList.remove('closing');
         settingsModal.style.display = 'flex';
         startBtn.style.display = 'none';
+        hideSettingsError();
     }
 
-    const markDirty = () => { startBtn.style.display = 'inline-flex'; };
+    const markDirty = () => { startBtn.style.display = 'inline-flex'; hideSettingsError(); };
     [apiUrl, apiModel, apiKey, nameInput, instructInput, sysInput, braveInput].forEach(el => el.addEventListener('input', markDirty));
     d.querySelectorAll('input[name="api-provider"], input[name="ai-font"], input[name="ui-font"], input[name="think-font"]').forEach(el => el.addEventListener('change', markDirty));
 
@@ -213,6 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateGreeting();
             updateModelLabel();
             startBtn.style.display = 'none';
+            hideSettingsError();
             closeSettings();
         }
         else {
@@ -220,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!u) missing.push('API URL');
             if (!k) missing.push('API Key');
             if (!m) missing.push('Model');
-            alert('Please provide: ' + missing.join(', ') + '.');
+            showSettingsError('Please provide: ' + missing.join(', ') + '.');
         }
     });
 
