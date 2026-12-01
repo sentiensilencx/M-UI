@@ -636,7 +636,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     get('artifacts-nav-btn').addEventListener('click', () => { renderArtifacts(); showView('artifacts'); });
-    get('artifacts-back-btn').addEventListener('click', () => showView('chat'));
 
     function downloadArtifact(name, content) {
         const blob = new Blob([content], { type: 'text/plain' });
@@ -842,7 +841,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     get('projects-nav-btn').addEventListener('click', () => { renderProjects(); showView('projects'); });
-    get('projects-back-btn').addEventListener('click', () => showView('chat'));
 
     function createProjectFromInput() {
         const name = get('project-create-name').value.trim() || 'Untitled project';
