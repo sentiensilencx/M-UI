@@ -1053,7 +1053,8 @@ document.addEventListener('DOMContentLoaded', () => {
             row.className = 'project-group-row';
             const nameBtn = d.createElement('button');
             nameBtn.type = 'button';
-            nameBtn.className = 'project-group-name' + (p.id === currentProjectId ? ' active' : '');
+            nameBtn.className = 'project-group-name';
+            row.className = 'project-group-row' + (p.id === currentProjectId ? ' active' : '');
             nameBtn.innerHTML = FOLDER_SVG;
             const label = d.createElement('span');
             label.textContent = p.name;
@@ -1109,6 +1110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sel = list.find(p => p.id === currentProjectId) || null;
         get('project-create').hidden = !!sel;
         get('project-editor').hidden = !sel;
+        get('project-input-area').hidden = !sel;
         get('project-chat-input').placeholder = sel ? "Start chatting in '" + sel.name + "'..." : 'Start chatting...';
         get('project-instructions-hint').hidden = !!(sel && sel.instructions);
         if (!sel) return;

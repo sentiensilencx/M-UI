@@ -148,15 +148,6 @@
                                     <span class="project-rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
                                     <input type="text" id="project-name" class="project-title" placeholder="Project name" autocomplete="off">
                                 </div>
-                                <div class="project-composer">
-                                    <button class="icon-btn composer-add-btn" id="project-composer-add" type="button" title="Add files to project">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                                    </button>
-                                    <input type="text" id="project-chat-input" placeholder="Start chatting..." autocomplete="off">
-                                    <button class="icon-btn composer-send-btn" id="project-chat-go" title="Start chatting">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                                    </button>
-                                </div>
                             </div>
                             <div class="project-chat-col">
                                 <div class="project-empty-state">
@@ -186,6 +177,17 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+            <div class="input-area project-input-area" id="project-input-area" hidden>
+                <div class="input-wrapper project-composer">
+                    <button class="icon-btn composer-add-btn" id="project-composer-add" type="button" title="Add files to project">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <input type="text" id="project-chat-input" placeholder="Start chatting..." autocomplete="off">
+                    <button class="icon-btn composer-send-btn" id="project-chat-go" title="Start chatting">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                    </button>
                 </div>
             </div>
         </section>

@@ -143,6 +143,14 @@ body.sidebar-hidden .view-sidebar-btn {
     .project-rail {
         width: clamp(220px, 24%, 320px);
     }
+
+    #projects-view .view-content {
+        width: min(calc(100vw - 290px), 1180px);
+    }
+
+    #artifacts-view .view-content {
+        width: min(calc(100vw - 290px), 820px);
+    }
 }
 
 .project-head-row {
@@ -165,34 +173,48 @@ body.sidebar-hidden .view-sidebar-btn {
     min-width: 0;
 }
 
-.project-composer {
-    margin-top: auto;
-    border-radius: 12px;
-    background-color: var(--bg-sidebar);
-    border-color: var(--border-hairline);
-    padding: 10px 12px;
-    gap: 10px;
-}
-
-.project-composer .composer-add-btn {
+.project-input-area {
     flex-shrink: 0;
-    color: var(--text-secondary);
+    padding: 16px 16px 14px;
 }
 
+.project-composer {
+    background-color: var(--bg-input);
+    border: 1px solid rgba(239, 238, 235, 0.14);
+    border-radius: 15px;
+    padding: 8px 12px;
+    gap: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+.project-composer:focus-within {
+    border-color: var(--text-secondary);
+}
+
+.project-composer input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.project-composer input:focus {
+    outline: none;
+}
+
+.project-composer .composer-add-btn,
 .project-composer .composer-send-btn {
-    transition: opacity 0.15s ease;
-}
-
-.project-composer input:placeholder-shown ~ .composer-send-btn {
-    opacity: 0;
-    pointer-events: none;
+    flex-shrink: 0;
+    color: var(--text-primary);
 }
 
 .project-chat-col {
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding-bottom: 12vh;
 }
 
 .project-empty-state {
@@ -261,16 +283,26 @@ body.sidebar-hidden .view-sidebar-btn {
     gap: 2px;
 }
 
+.project-group-row {
+    border-radius: 8px;
+    transition: background 0.12s ease;
+}
+
+.project-group-row:hover,
+.project-group-row.active {
+    background: var(--hover-color);
+}
+
 .project-group-name {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
     gap: 7px;
-    background: none;
+    background: transparent;
     border: none;
-    padding: 7px 8px;
-    border-radius: 8px;
+    padding: 7px 0 7px 8px;
+    border-radius: 8px 0 0 8px;
     color: var(--text-primary);
     font-family: inherit;
     font-size: 13px;
@@ -278,12 +310,9 @@ body.sidebar-hidden .view-sidebar-btn {
     cursor: pointer;
 }
 
-.project-group-name:hover {
-    background: var(--hover-color);
-}
-
-.project-group-name.active {
-    background: var(--hover-color);
+.project-group-row .side-chevron-btn {
+    background: transparent;
+    border-radius: 0 8px 8px 0;
 }
 
 .project-group-name svg {
@@ -311,4 +340,14 @@ body.sidebar-hidden .view-sidebar-btn {
 .project-group-chats .chat-item {
     font-size: 12.5px;
     padding: 6px 8px;
+}
+
+/* Streamlined topbars */
+
+.chat-topbar,
+.view-topbar,
+.artifact-panel-topbar {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 14px;
 }
