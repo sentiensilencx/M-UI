@@ -19,3 +19,16 @@ Released under the *Apache 2.0 License*. You are free to modify, distribute, and
 
 <p align="center">Sanata Research</p>
 
+
+#### Front-end structure (Phase 1)
+
+| File | Role |
+| :--- | :--- |
+| `js/app.js` | UI orchestration, chat, projects, artifacts |
+| `js/storage.js` | localStorage load/save for settings, chats, projects, artifacts |
+| `js/api.js` | OpenAI-compatible URL helpers, model list, error messages, file → content |
+| `js/a11y.js` | Focus trap and dialog ARIA for Settings and confirm |
+
+Settings and confirm dialogs use a focus trap and Escape to close. Attached images are sent as vision content when the provider supports it (text files keep the previous behaviour). No image generation.
+
+To finish wiring `app.js` and the image `accept` attribute on the file input, apply the companion patch from the Phase 1 PR description (or ask for the follow-up commit).
