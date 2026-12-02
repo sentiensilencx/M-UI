@@ -1037,6 +1037,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderSidebarProjects();
 
+
+    const projectsChevron = get('projects-chevron');
+    projectsChevron.addEventListener('click', () => {
+        const collapsed = get('sidebar-project-list').classList.toggle('collapsed');
+        projectsChevron.classList.toggle('collapsed', collapsed);
+        projectsChevron.setAttribute('aria-expanded', String(!collapsed));
+    });
     function renderProjects() {
         const list = renderProjectList();
         renderSidebarProjects();
@@ -1130,6 +1137,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     get('project-files-add').addEventListener('click', e => { e.stopPropagation(); get('project-file-input').click(); });
 
+
+    get('project-composer-add').addEventListener('click', e => { e.stopPropagation(); get('project-file-input').click(); });
     get('project-delete-btn').addEventListener('click', async () => {
         if (currentProjectId === null) return;
         if (!(await askConfirm('Delete this project and its files?'))) return;
