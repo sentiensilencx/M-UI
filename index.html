@@ -235,8 +235,124 @@
         </div>
     </div>
 
-    <!-- SETTINGS_MODAL_FROM_MAIN: kept via scripts; full settings restored from main in follow-up if missing -->
-    <div class="modal-overlay" id="settings-modal" style="display:none"></div>
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal settings-dialog">
+            <div class="settings-top">
+                <button class="save-btn" id="start-session-btn" style="display: none;">Apply</button>
+                <p class="settings-error" id="settings-error" hidden></p>
+                <button class="close-info-btn" id="close-settings-btn" title="Close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+            <div class="settings-body">
+                <div class="settings-nav" id="settings-nav">
+                    <button class="settings-cat active" data-cat="general">General</button>
+                    <button class="settings-cat" data-cat="api">API</button>
+                    <button class="settings-cat" data-cat="font">Font</button>
+                    <button class="settings-cat" data-cat="about">About</button>
+                </div>
+                <div class="settings-content">
+                    <section class="settings-pane" data-pane="general">
+                        <h3>General</h3>
+                        <div class="form-group">
+                            <label>Your name</label>
+                            <input type="text" id="user-name" placeholder="Shown in the greeting" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>System prompt</label>
+                            <textarea id="sys-prompt" rows="3" placeholder="The system message sent with every request. Leave empty for the default: Answer at length, detailed and thorough."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Your preferences</label>
+                            <textarea id="ai-instructions" rows="3" placeholder="How should the AI talk? e.g. Be brief and formal..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Session</label>
+                            <button class="flush-btn" id="restart-btn" title="Wipe credentials, name, and saved chats">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                Flush session
+                            </button>
+                        </div>
+                    </section>
+                    <section class="settings-pane" data-pane="api" hidden>
+                        <h3>API</h3>
+                        <div class="form-group radio-group">
+                            <label><input type="radio" name="api-provider" value="openai"> OpenAI (gpt-4o-mini)</label>
+                            <label><input type="radio" name="api-provider" value="deepseek"> DeepSeek (DeepSeek 3.2)</label>
+                            <label><input type="radio" name="api-provider" value="openrouter" checked> OpenRouter (openrouter/free)</label>
+                            <label><input type="radio" name="api-provider" value="custom"> <b>Custom</b></label>
+                        </div>
+                        <div class="form-group" id="url-group" style="display: none;">
+                            <label>API Base URL (e.g., https://api.mistral.ai/v1)</label>
+                            <input type="text" id="api-url" value="https://openrouter.ai/api/v1">
+                        </div>
+                        <div class="form-group" id="model-group" style="display: none;">
+                            <label>Model (e.g., mistral-large-latest)</label>
+                            <input type="text" id="api-model" value="openrouter/free">
+                        </div>
+                        <div class="form-group">
+                            <label>API Key</label>
+                            <input type="password" id="api-key" placeholder="Enter your API Key..." autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Brave Search API key (optional, powers web search)</label>
+                            <input type="password" id="brave-key" placeholder="Paste your Brave Search API key..." autocomplete="off">
+                        </div>
+                    </section>
+                    <section class="settings-pane" data-pane="font" hidden>
+                        <h3>Font</h3>
+                        <div class="form-group">
+                            <label>AI messages</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="ai-font" value="fenix"> Fenix</label>
+                                <label><input type="radio" name="ai-font" value="ovo"> Ovo</label>
+                                <label><input type="radio" name="ai-font" value="finlandica-text"> Finlandica Text</label>
+                                <label><input type="radio" name="ai-font" value="sentient"> Sentient</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>User messages &amp; UI</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="ui-font" value="finlandica" checked> Finlandica</label>
+                                <label><input type="radio" name="ui-font" value="finlandica-text"> Finlandica Text</label>
+                                <label><input type="radio" name="ui-font" value="geist"> Geist</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Thinking trace</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="think-font" value="finlandica" checked> Finlandica</label>
+                                <label><input type="radio" name="think-font" value="finlandica-text"> Finlandica Text</label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-pane" data-pane="about" hidden>
+                        <h3>About</h3>
+                        <div class="info-section">
+                            <h4>Zero-Knowledge &amp; Secure</h4>
+                            <p>This is a purely client-side GUI. <strong>No data, API keys, or chat logs are sent to or stored on any server</strong>. Chats are kept only in your browser's local storage as JSON, and everything runs safely on your own machine.</p>
+                        </div>
+                        <div class="info-section">
+                            <h4>Maximum Compatibility</h4>
+                            <p>Host it absolutely anywhere! It's fully compatible with basic, low-tier hosting (like Namecheap, HostGator, Bluehost). It requires <strong>no PHP, Node.js, or backend architecture</strong> to run.</p>
+                        </div>
+                        <div class="info-section">
+                            <h4>Universal Access</h4>
+                            <p>Works natively on Windows, macOS, Linux, Android, and iOS. Just download the release from <a href="https://github.com/PacifAIst/API2CHAT" target="_blank">GitHub</a>, unzip the folder, and open <code>index.html</code> in any modern browser.</p>
+                        </div>
+                        <div class="info-section">
+                            <h4>Complete Wipe</h4>
+                            <p>Click <strong>Flush session</strong> in General at any time to instantly wipe your credentials, name, and all saved chats from memory and local storage, leaving zero trace.</p>
+                        </div>
+                        <p class="about-meta">
+                            <strong>Author:</strong> Dr. Manuel Herrador (<a href="mailto:mherrador@ujaen.es">mherrador@ujaen.es</a>)<br>
+                            <strong>License:</strong> Apache 2.0
+                        </p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
