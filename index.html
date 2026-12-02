@@ -41,12 +41,7 @@
             </span>
         </nav>
         <div class="side-section" id="projects-section">
-            <div class="side-heading-row">
-                <h2 class="side-heading">Projects</h2>
-                <button class="icon-btn side-chevron-btn" id="projects-chevron" type="button" title="Expand or collapse projects" aria-expanded="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                </button>
-            </div>
+            <h2 class="side-heading">Projects</h2>
             <div class="chat-list" id="sidebar-project-list"></div>
         </div>
         <div class="side-section">
@@ -149,11 +144,9 @@
                     <div id="project-editor" hidden>
                         <div class="project-open-layout">
                             <div class="project-rail">
-                                <span class="project-rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1 2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
-                                <input type="text" id="project-name" class="project-title" placeholder="Project name" autocomplete="off">
-                                <div class="project-rail-actions">
-                                    <button class="save-btn" id="project-active-btn" type="button">Use in chat</button>
-                                    <button class="flush-btn" id="project-delete-btn" type="button">Delete</button>
+                                <div class="project-head-row">
+                                    <span class="project-rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+                                    <input type="text" id="project-name" class="project-title" placeholder="Project name" autocomplete="off">
                                 </div>
                                 <div class="project-composer">
                                     <button class="icon-btn composer-add-btn" id="project-composer-add" type="button" title="Add files to project">
@@ -183,7 +176,7 @@
                                 </div>
                                 <div class="project-side-box" id="project-drop">
                                     <div class="project-side-head">
-                                        <span>Files</span>
+                                        <span>Project material</span>
                                         <button class="icon-btn" id="project-files-add" title="Add files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
                                     </div>
                                     <p class="project-side-hint">Added files are referenced and managed by Mandela across all project chats.</p>
