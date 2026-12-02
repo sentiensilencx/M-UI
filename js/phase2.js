@@ -73,7 +73,7 @@
 
     var modal = document.getElementById('settings-modal');
     if (modal && !document.getElementById('api-key')) {
-      fetch('settings-fragment.html').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (html) {
+      fetch('settings-part1.html').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (html) {
         var tmp = document.createElement('div');
         tmp.innerHTML = html;
         var full = tmp.querySelector('#settings-modal');
