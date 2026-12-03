@@ -104,6 +104,7 @@
 }
 body.sidebar-hidden .view-sidebar-btn {
     display: flex;
+    color: var(--text-primary);
 }
 
 #artifacts-view .gallery-wrap {
@@ -149,6 +150,7 @@ body.sidebar-hidden .view-sidebar-btn {
     }
 
     body.sidebar-hidden #projects-view .view-layout,
+    body.sidebar-hidden #projects-view .view-topbar,
     body.sidebar-hidden #artifacts-view .gallery-wrap {
         padding-left: 290px;
     }
