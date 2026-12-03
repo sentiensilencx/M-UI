@@ -279,6 +279,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 3. INPUT & FILE HANDLING
+    let busy = false;
+    let genAbort = null;
     function updateSendState() {
         get('send-btn').disabled = !busy && !chatInput.value.trim() && !fileUpload.files.length;
     }
@@ -522,8 +524,6 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('blur', () => commit(true));
     }
 
-    let busy = false;
-    let genAbort = null;
     function setSendBusy(on) {
         const btn = get('send-btn');
         if (on) {
