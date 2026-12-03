@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://api.fontshare.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fenix&family=Finlandica:wght@400;500;600;700&family=Finlandica+Text:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fenix&family=Finlandica:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Ovo&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=sentient@400,500,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/phase2-overrides.css">
@@ -218,6 +218,12 @@
         </div>
 
         <section class="main-view" id="artifacts-view" hidden>
+            <header class="view-topbar">
+                <button class="icon-btn view-sidebar-btn" id="artifacts-sidebar-btn" title="Hide sidebar (Ctrl+B)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>
+                </button>
+                <span class="chat-title">Artifacts</span>
+            </header>
             <div class="gallery-wrap">
                 <h2 class="gallery-heading" id="artifacts-heading">Artifacts</h2>
                 <p class="artifacts-empty" id="artifacts-empty" hidden><img src="mandala.png" alt="" class="empty-icon"><span>Nothing here yet. Ask the AI to build you a file, and it will appear here.</span></p>
@@ -319,7 +325,6 @@
                             <div class="radio-group">
                                 <label><input type="radio" name="ai-font" value="fenix"> Fenix</label>
                                 <label><input type="radio" name="ai-font" value="ovo"> Ovo</label>
-                                <label><input type="radio" name="ai-font" value="finlandica-text"> Finlandica Text</label>
                                 <label><input type="radio" name="ai-font" value="sentient"> Sentient</label>
                             </div>
                         </div>
@@ -327,7 +332,6 @@
                             <label>User messages &amp; UI</label>
                             <div class="radio-group">
                                 <label><input type="radio" name="ui-font" value="finlandica" checked> Finlandica</label>
-                                <label><input type="radio" name="ui-font" value="finlandica-text"> Finlandica Text</label>
                                 <label><input type="radio" name="ui-font" value="geist"> Geist</label>
                             </div>
                         </div>
@@ -335,7 +339,6 @@
                             <label>Thinking trace</label>
                             <div class="radio-group">
                                 <label><input type="radio" name="think-font" value="finlandica" checked> Finlandica</label>
-                                <label><input type="radio" name="think-font" value="finlandica-text"> Finlandica Text</label>
                             </div>
                         </div>
                     </section>
@@ -370,6 +373,6 @@
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
     <script type="module" src="js/app.js"></script>
-    <script src="js/phase2.js"></script>
+    <script type="module" src="js/phase2.js"></script>
 </body>
 </html>

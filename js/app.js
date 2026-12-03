@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sSys = st.sys || '';
         sBrave = st.brave || '';
         if (st.aiFont) aiFont = st.aiFont;
-        if (st.uiFont) uiFont = st.uiFont; else if (st.uiTextFont) uiFont = 'finlandica-text';
+        if (st.uiFont) uiFont = st.uiFont;
         if (st.thinkFont) thinkFont = st.thinkFont;
         apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName; braveInput.value = sBrave;
     } catch { }
@@ -46,8 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const thinkFontRadio = d.querySelector(`input[name="think-font"][value="${thinkFont}"]`);
     if (thinkFontRadio) thinkFontRadio.checked = true;
     function applyFonts() {
-        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif", sentient: "'Sentient', serif" };
-        const uiMap = { finlandica: "'Finlandica', sans-serif", 'finlandica-text': "'Finlandica Text', sans-serif", geist: "'Geist', sans-serif" };
+        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", sentient: "'Sentient', serif" };
+        const uiMap = { finlandica: "'Finlandica', sans-serif", geist: "'Geist', sans-serif" };
         d.documentElement.style.setProperty('--font-ai', aiMap[aiFont] || aiMap.ovo);
         d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap.finlandica);
         d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap.finlandica);
@@ -187,6 +187,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     get('sidebar-toggle-btn').addEventListener('click', toggleSidebar);
     get('topbar-toggle-btn').addEventListener('click', toggleSidebar);
+    get('projects-sidebar-btn').addEventListener('click', toggleSidebar);
+    get('artifacts-sidebar-btn').addEventListener('click', toggleSidebar);
     d.addEventListener('keydown', e => {
         if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
             e.preventDefault();
@@ -553,6 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const id = menuChatId;
         closeChatMenu();
         if (id !== null) deleteChat(id);
+    });
     let menuProjectId = null;
     function openProjectMenu(x, y, id) {
         menuProjectId = id;
@@ -620,7 +623,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         renderProjects();
         renderChatList();
-    });
     });
 
     renderChatList();

@@ -5,16 +5,6 @@
     else document.addEventListener('DOMContentLoaded', fn);
   }
   ready(function () {
-    var projectsBtn = document.getElementById('projects-sidebar-btn');
-    if (projectsBtn) {
-      projectsBtn.addEventListener('click', function () {
-        var sidebar = document.querySelector('.sidebar');
-        if (!sidebar) return;
-        var hidden = sidebar.classList.toggle('hidden');
-        document.body.classList.toggle('sidebar-hidden', hidden);
-      });
-    }
-
     var modelBtn = document.getElementById('model-btn');
     var modelMenu = document.getElementById('model-menu');
     if (modelBtn && modelMenu) {

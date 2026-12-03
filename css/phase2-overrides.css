@@ -120,6 +120,8 @@ body.sidebar-hidden #topbar-toggle-btn {
 
 #artifacts-view .gallery-wrap {
     padding-top: 40px;
+    width: min(100%, 1180px);
+    margin: 0 auto;
 }
 
 .chat-column:has(.greeting:not([style*="display: none"])) .chat-topbar .chat-title {
