@@ -600,7 +600,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .message-content ul, .message-content ol { margin: 8px 0; padding-left: 26px; }
 .message-content li { margin: 4px 0; }
 .message-content code { font-family: 'Courier New', monospace; font-size: 0.85em; background-color: #161615; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px 6px; }
-.message-content pre { background-color: #161615; border: 1px solid var(--border-hairline); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; }
+.message-content pre { background-color: #161615; border: 1px solid var(--border-hairline); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .message-content pre code { background: none; border: none; padding: 0; font-size: 14px; line-height: 1.5; }
 .message-content blockquote { margin: 10px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--border-color); color: var(--text-secondary); }
 .message-content a { color: inherit; text-decoration: underline; }
@@ -1892,6 +1892,15 @@ textarea {
 
 #panel-rendered li {
     margin: 0 0 4px;
+}
+
+#panel-rendered pre {
+    background-color: #161615;
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 #panel-raw {
