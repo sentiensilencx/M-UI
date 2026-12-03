@@ -394,9 +394,9 @@ body.sidebar-hidden #topbar-toggle-btn {
 }
 
 .stop-glyph {
-    width: 16px;
-    height: 16px;
-    border-radius: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
     background-color: currentColor;
     display: block;
 }
