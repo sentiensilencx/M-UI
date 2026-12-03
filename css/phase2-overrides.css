@@ -108,6 +108,16 @@ body.sidebar-hidden #topbar-toggle-btn {
     color: var(--text-primary);
 }
 
+.sidebar.hidden {
+    margin-left: -265px;
+}
+
+@media (max-width: 768px) {
+    .sidebar.hidden {
+        margin-left: -201px;
+    }
+}
+
 #artifacts-view .gallery-wrap {
     padding-top: 40px;
 }
@@ -345,9 +355,9 @@ body.sidebar-hidden #topbar-toggle-btn {
 .chat-topbar,
 .view-topbar,
 .artifact-panel-topbar {
-    height: 38px;
-    min-height: 38px;
-    padding: 0 14px;
+    height: auto;
+    min-height: 0;
+    padding: 5px 16px;
 }
 
 .view-topbar .icon-btn,
