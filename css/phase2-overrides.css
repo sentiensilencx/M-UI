@@ -102,7 +102,8 @@
 .view-sidebar-btn {
     display: none;
 }
-body.sidebar-hidden .view-sidebar-btn {
+body.sidebar-hidden .view-sidebar-btn,
+body.sidebar-hidden #topbar-toggle-btn {
     display: flex;
     color: var(--text-primary);
 }
@@ -147,12 +148,6 @@ body.sidebar-hidden .view-sidebar-btn {
 
     #projects-view .view-content {
         width: min(100%, 1180px);
-    }
-
-    body.sidebar-hidden #projects-view .view-layout,
-    body.sidebar-hidden #projects-view .view-topbar,
-    body.sidebar-hidden #artifacts-view .gallery-wrap {
-        padding-left: 290px;
     }
 }
 
