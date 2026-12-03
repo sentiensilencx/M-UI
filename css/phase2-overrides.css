@@ -145,11 +145,12 @@ body.sidebar-hidden .view-sidebar-btn {
     }
 
     #projects-view .view-content {
-        width: min(calc(100vw - 290px), 1180px);
+        width: min(100%, 1180px);
     }
 
-    #artifacts-view .view-content {
-        width: min(calc(100vw - 290px), 820px);
+    body.sidebar-hidden #projects-view .view-layout,
+    body.sidebar-hidden #artifacts-view .gallery-wrap {
+        padding-left: 290px;
     }
 }
 
@@ -350,4 +351,87 @@ body.sidebar-hidden .view-sidebar-btn {
     height: 38px;
     min-height: 38px;
     padding: 0 14px;
+}
+
+.view-topbar .view-sidebar-btn {
+    display: flex;
+}
+
+.view-topbar .icon-btn,
+.artifact-panel-topbar .icon-btn {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+/* Sidebar — Projects heading row */
+
+.side-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 4px;
+}
+
+.side-plus-btn {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    padding: 0;
+    color: var(--text-secondary);
+}
+
+.side-plus-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.side-plus-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Project context menu */
+
+#project-context-menu {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+    padding: 4px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
+#project-context-menu[hidden] {
+    display: none;
+}
+
+#project-context-menu button {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#project-context-menu button:hover {
+    background-color: var(--hover-color);
+}
+
+.project-group-name input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
 }

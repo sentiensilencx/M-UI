@@ -535,7 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (confirmResolve) { confirmResolve(v); confirmResolve = null; }
     }
 
-    d.addEventListener('click', () => { closeChatMenu(); closeModelMenu(); });
+    d.addEventListener('click', () => { closeChatMenu(); closeModelMenu(); closeProjectMenu(); });
     d.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
             closeModelMenu();
@@ -553,6 +553,74 @@ document.addEventListener('DOMContentLoaded', () => {
         const id = menuChatId;
         closeChatMenu();
         if (id !== null) deleteChat(id);
+    let menuProjectId = null;
+    function openProjectMenu(x, y, id) {
+        menuProjectId = id;
+        const menu = get('project-context-menu');
+        menu.hidden = false;
+        menu.style.left = Math.min(x, window.innerWidth - 160) + 'px';
+        menu.style.top = Math.min(y, window.innerHeight - 110) + 'px';
+    }
+    function closeProjectMenu() {
+        menuProjectId = null;
+        get('project-context-menu').hidden = true;
+    }
+    function startProjectRename(id) {
+        const nameBtn = get('sidebar-project-list').querySelector('.project-group[data-id="' + id + '"] .project-group-name');
+        if (!nameBtn || nameBtn.querySelector('input')) return;
+        const p = loadProjects().find(q => q.id === id);
+        if (!p) return;
+        const input = d.createElement('input');
+        input.type = 'text';
+        input.value = p.name;
+        nameBtn.textContent = '';
+        nameBtn.appendChild(input);
+        input.focus();
+        input.select();
+        let done = false;
+        const commit = save => {
+            if (done) return;
+            done = true;
+            const list = loadProjects();
+            const q = list.find(q => q.id === id);
+            if (q && save) {
+                q.name = input.value.trim() || q.name;
+                saveProjects(list);
+                if (currentProjectId === id) get('project-name').value = q.name;
+            }
+            renderSidebarProjects();
+            if (currentProjectId === id) renderProjects();
+        };
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') commit(true);
+            else if (e.key === 'Escape') commit(false);
+        });
+        input.addEventListener('blur', () => commit(true));
+        input.addEventListener('click', e => e.stopPropagation());
+    }
+    get('rename-project-btn').addEventListener('click', () => {
+        const id = menuProjectId;
+        closeProjectMenu();
+        if (id !== null) startProjectRename(id);
+    });
+    get('delete-project-btn').addEventListener('click', async () => {
+        const id = menuProjectId;
+        closeProjectMenu();
+        if (id === null) return;
+        if (!(await askConfirm('Delete this project, its files and its chats?'))) return;
+        saveProjects(loadProjects().filter(p => p.id !== id));
+        saveChats(loadChats().filter(c => c.projectId !== id));
+        if (currentProjectId === id) currentProjectId = null;
+        if (currentId !== null && !loadChats().find(c => c.id === currentId)) {
+            currentId = null;
+            currentChatProjectId = null;
+            currentMsgs = [];
+            messagesArea.querySelectorAll('.message').forEach(m => m.remove());
+            showGreeting();
+        }
+        renderProjects();
+        renderChatList();
+    });
     });
 
     renderChatList();
@@ -1049,12 +1117,17 @@ document.addEventListener('DOMContentLoaded', () => {
         list.forEach(p => {
             const group = d.createElement('div');
             group.className = 'project-group';
+            group.dataset.id = p.id;
             const row = d.createElement('div');
-            row.className = 'project-group-row';
+            row.className = 'project-group-row' + (p.id === currentProjectId ? ' active' : '');
+            row.addEventListener('contextmenu', e => {
+                if (e.target.tagName === 'INPUT') return;
+                e.preventDefault();
+                openProjectMenu(e.clientX, e.clientY, p.id);
+            });
             const nameBtn = d.createElement('button');
             nameBtn.type = 'button';
             nameBtn.className = 'project-group-name';
-            row.className = 'project-group-row' + (p.id === currentProjectId ? ' active' : '');
             nameBtn.innerHTML = FOLDER_SVG;
             const label = d.createElement('span');
             label.textContent = p.name;
@@ -1134,9 +1207,10 @@ document.addEventListener('DOMContentLoaded', () => {
     get('project-create-btn').addEventListener('click', createProjectFromInput);
     get('project-create-name').addEventListener('keydown', e => { if (e.key === 'Enter') createProjectFromInput(); });
 
-    get('new-project-btn').addEventListener('click', () => {
+    get('sidebar-new-project').addEventListener('click', () => {
         currentProjectId = null;
         renderProjects();
+        showView('projects');
     });
 
     get('project-name').addEventListener('input', () => {

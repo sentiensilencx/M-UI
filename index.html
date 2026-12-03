@@ -41,7 +41,12 @@
             </span>
         </nav>
         <div class="side-section" id="projects-section">
-            <h2 class="side-heading">Projects</h2>
+            <div class="side-heading-row">
+                <h2 class="side-heading">Projects</h2>
+                <button class="icon-btn side-plus-btn" id="sidebar-new-project" type="button" title="New project">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+            </div>
             <div class="chat-list" id="sidebar-project-list"></div>
         </div>
         <div class="side-section">
@@ -125,7 +130,6 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>
                 </button>
                 <span class="chat-title">Projects</span>
-                <button class="new-project-btn view-new-project-btn" id="new-project-btn" type="button">New project</button>
             </header>
             <div class="view-layout">
                 <div class="view-content">
@@ -227,6 +231,11 @@
     <div id="chat-context-menu" hidden>
         <button id="rename-chat-btn" type="button">Rename</button>
         <button id="delete-chat-btn" type="button">Delete</button>
+    </div>
+
+    <div id="project-context-menu" hidden>
+        <button id="rename-project-btn" type="button">Rename</button>
+        <button id="delete-project-btn" type="button">Delete</button>
     </div>
 
     <div id="confirm-modal" hidden>
