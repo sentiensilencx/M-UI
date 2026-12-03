@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sysInput = get('sys-prompt');
     const braveInput = get('brave-key');
 
-    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', sBrave = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
+    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', sBrave = '', aiFont = 'ovo', uiFont = 'finlandica-text', thinkFont = 'finlandica-text';
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sSys = st.sys || '';
         sBrave = st.brave || '';
         if (st.aiFont) aiFont = st.aiFont;
-        if (st.uiFont) uiFont = st.uiFont; else if (st.uiTextFont) uiFont = 'finlandica-text';
+        if (st.uiFont) uiFont = st.uiFont;
         if (st.thinkFont) thinkFont = st.thinkFont;
         apiUrl.value = sUrl; apiKey.value = sKey; apiModel.value = sModel; nameInput.value = sName; braveInput.value = sBrave;
     } catch { }
@@ -47,10 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (thinkFontRadio) thinkFontRadio.checked = true;
     function applyFonts() {
         const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif", sentient: "'Sentient', serif" };
-        const uiMap = { finlandica: "'Finlandica', sans-serif", 'finlandica-text': "'Finlandica Text', sans-serif", geist: "'Geist', sans-serif" };
+        const uiMap = { 'finlandica-text': "'Finlandica Text', sans-serif", geist: "'Geist', sans-serif" };
         d.documentElement.style.setProperty('--font-ai', aiMap[aiFont] || aiMap.ovo);
-        d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap.finlandica);
-        d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap.finlandica);
+        d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap['finlandica-text']);
+        d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap['finlandica-text']);
     }
     applyFonts();
     updateGreeting();
@@ -187,6 +187,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     get('sidebar-toggle-btn').addEventListener('click', toggleSidebar);
     get('topbar-toggle-btn').addEventListener('click', toggleSidebar);
+    get('projects-sidebar-btn').addEventListener('click', toggleSidebar);
+    get('artifacts-sidebar-btn').addEventListener('click', toggleSidebar);
     d.addEventListener('keydown', e => {
         if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
             e.preventDefault();
@@ -213,9 +215,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const chosenFont = d.querySelector('input[name="ai-font"]:checked');
             aiFont = chosenFont ? chosenFont.value : 'ovo';
             const uiChoice = d.querySelector('input[name="ui-font"]:checked');
-            uiFont = uiChoice ? uiChoice.value : 'finlandica';
+            uiFont = uiChoice ? uiChoice.value : 'finlandica-text';
             const thinkChoice = d.querySelector('input[name="think-font"]:checked');
-            thinkFont = thinkChoice ? thinkChoice.value : 'finlandica';
+            thinkFont = thinkChoice ? thinkChoice.value : 'finlandica-text';
             applyFonts();
             localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, sys: sSys, brave: sBrave, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
             updateGreeting();
@@ -245,12 +247,12 @@ document.addEventListener('DOMContentLoaded', () => {
     get('restart-btn').addEventListener('click', () => {
         sUrl = sKey = sModel = sName = sInstruct = sSys = sBrave = ''; // Zero-Knowledge Flush
         apiKey.value = nameInput.value = instructInput.value = sysInput.value = '';
-        aiFont = 'ovo'; uiFont = 'finlandica'; thinkFont = 'finlandica';
+        aiFont = 'ovo'; uiFont = 'finlandica-text'; thinkFont = 'finlandica-text';
         const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
         if (defaultFontRadio) defaultFontRadio.checked = true;
-        const defaultUiRadio = d.querySelector('input[name="ui-font"][value="finlandica"]');
+        const defaultUiRadio = d.querySelector('input[name="ui-font"][value="finlandica-text"]');
         if (defaultUiRadio) defaultUiRadio.checked = true;
-        const defaultThinkRadio = d.querySelector('input[name="think-font"][value="finlandica"]');
+        const defaultThinkRadio = d.querySelector('input[name="think-font"][value="finlandica-text"]');
         if (defaultThinkRadio) defaultThinkRadio.checked = true;
         applyFonts();
         currentId = null;
@@ -268,6 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     get('new-chat-btn').addEventListener('click', () => {
         currentId = null;
+        currentChatProjectId = null;
         currentMsgs = [];
         messagesArea.querySelectorAll('.message').forEach(m => m.remove());
         showGreeting();
@@ -276,13 +279,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 3. INPUT & FILE HANDLING
+    let busy = false;
+    let genAbort = null;
     function updateSendState() {
-        get('send-btn').disabled = !chatInput.value.trim() && !fileUpload.files.length;
+        get('send-btn').disabled = !busy && !chatInput.value.trim() && !fileUpload.files.length;
     }
     chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; updateSendState(); });
     updateSendState();
     chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleMsg(); } });
-    get('send-btn').addEventListener('click', () => handleMsg());
+    get('send-btn').addEventListener('click', () => { if (busy) { if (genAbort) genAbort.abort(); return; } handleMsg(); });
+
 
     attachBtn.addEventListener('click', () => fileUpload.click());
     fileUpload.addEventListener('change', function() {
@@ -415,16 +421,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const title = (firstUser ? firstUser.content : 'New chat').slice(0, 34);
         const existing = list.find(c => c.id === currentId);
         if (existing) { existing.messages = currentMsgs; if (!existing.title || existing.title === title) existing.title = title; }
-        else list.push({ id: currentId, title: title, messages: currentMsgs });
+        else list.push({ id: currentId, title: title, messages: currentMsgs, projectId: currentChatProjectId || undefined });
         saveChats(list);
         renderChatList();
+        renderSidebarProjects();
     }
 
     function renderChatList() {
         chatList.innerHTML = '';
         const cur = currentId === null ? null : loadChats().find(c => c.id === currentId);
         chatTitle.textContent = cur ? cur.title : 'New chat';
-        loadChats().forEach(c => {
+        loadChats().filter(c => !c.projectId).forEach(c => {
             const item = d.createElement('span');
             item.className = 'chat-item' + (c.id === currentId ? ' active' : '');
             item.textContent = c.title;
@@ -444,11 +451,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const chat = loadChats().find(c => c.id === id);
         if (!chat) return;
         currentId = id;
+        currentChatProjectId = chat.projectId || null;
         currentMsgs = chat.messages.map(m => ({ role: m.role, content: m.content, reasoning: m.reasoning }));
         messagesArea.querySelectorAll('.message').forEach(m => m.remove());
         showGreeting();
         currentMsgs.forEach(m => appendMsg(m.role, m.content, m.reasoning));
         renderChatList();
+        renderSidebarProjects();
+        showView('chat');
     }
 
     let menuChatId = null;
@@ -476,6 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showGreeting();
         }
         renderChatList();
+        renderSidebarProjects();
     }
 
     function startRename(id) {
@@ -513,7 +524,20 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('blur', () => commit(true));
     }
 
-    let busy = false;
+    function setSendBusy(on) {
+        const btn = get('send-btn');
+        if (on) {
+            btn.innerHTML = '<span class="stop-glyph"></span>';
+            btn.title = 'Stop generating';
+            btn.disabled = false;
+        } else {
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+            btn.title = 'Send message';
+            btn.disabled = !chatInput.value.trim() && !fileUpload.files.length;
+        }
+
+    }
+
     let thinkWord = 'Thinking';
     const THINK_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
     let confirmResolve = null;
@@ -529,7 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (confirmResolve) { confirmResolve(v); confirmResolve = null; }
     }
 
-    d.addEventListener('click', () => { closeChatMenu(); closeModelMenu(); });
+    d.addEventListener('click', () => { closeChatMenu(); closeModelMenu(); closeProjectMenu(); });
     d.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
             closeModelMenu();
@@ -547,6 +571,74 @@ document.addEventListener('DOMContentLoaded', () => {
         const id = menuChatId;
         closeChatMenu();
         if (id !== null) deleteChat(id);
+    });
+    let menuProjectId = null;
+    function openProjectMenu(x, y, id) {
+        menuProjectId = id;
+        const menu = get('project-context-menu');
+        menu.hidden = false;
+        menu.style.left = Math.min(x, window.innerWidth - 160) + 'px';
+        menu.style.top = Math.min(y, window.innerHeight - 110) + 'px';
+    }
+    function closeProjectMenu() {
+        menuProjectId = null;
+        get('project-context-menu').hidden = true;
+    }
+    function startProjectRename(id) {
+        const nameBtn = get('sidebar-project-list').querySelector('.project-group[data-id="' + id + '"] .project-group-name');
+        if (!nameBtn || nameBtn.querySelector('input')) return;
+        const p = loadProjects().find(q => q.id === id);
+        if (!p) return;
+        const input = d.createElement('input');
+        input.type = 'text';
+        input.value = p.name;
+        nameBtn.textContent = '';
+        nameBtn.appendChild(input);
+        input.focus();
+        input.select();
+        let done = false;
+        const commit = save => {
+            if (done) return;
+            done = true;
+            const list = loadProjects();
+            const q = list.find(q => q.id === id);
+            if (q && save) {
+                q.name = input.value.trim() || q.name;
+                saveProjects(list);
+                if (currentProjectId === id) get('project-name').value = q.name;
+            }
+            renderSidebarProjects();
+            if (currentProjectId === id) renderProjects();
+        };
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') commit(true);
+            else if (e.key === 'Escape') commit(false);
+        });
+        input.addEventListener('blur', () => commit(true));
+        input.addEventListener('click', e => e.stopPropagation());
+    }
+    get('rename-project-btn').addEventListener('click', () => {
+        const id = menuProjectId;
+        closeProjectMenu();
+        if (id !== null) startProjectRename(id);
+    });
+    get('delete-project-btn').addEventListener('click', async () => {
+        const id = menuProjectId;
+        closeProjectMenu();
+        if (id === null) return;
+        if (!(await askConfirm('Delete this project, its files and its chats?'))) return;
+        saveProjects(loadProjects().filter(p => p.id !== id));
+        saveChats(loadChats().filter(c => c.projectId !== id));
+        if (currentProjectId === id) currentProjectId = null;
+        if (currentId !== null && !loadChats().find(c => c.id === currentId)) {
+            currentId = null;
+            currentChatProjectId = null;
+            currentMsgs = [];
+            messagesArea.querySelectorAll('.message').forEach(m => m.remove());
+            showGreeting();
+        }
+        renderProjects();
+        renderChatList();
     });
 
     renderChatList();
@@ -961,9 +1053,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function loadProjects() { try { return JSON.parse(localStorage.getItem(PROJECTS_KEY)) || []; } catch { return []; } }
     function saveProjects(list) { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); }
-    function activeProject() { return loadProjects().find(p => p.active) || null; }
+    function chatProject() {
+        const c = currentId !== null ? loadChats().find(c => c.id === currentId) : null;
+        const pid = c ? c.projectId : currentChatProjectId;
+        return pid ? loadProjects().find(p => p.id === pid) || null : null;
+    }
 
     let currentProjectId = null;
+    let currentChatProjectId = null;
 
     function fileText(f) {
         try {
@@ -976,7 +1073,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function systemPrompt() {
         let s = sSys ? sSys : 'Answer at length. Give detailed, thorough, multi-paragraph responses.';
         if (sInstruct) s += '\n\n' + sInstruct;
-        const proj = activeProject();
+        const proj = chatProject();
         if (proj) {
             if (proj.instructions) s += '\n\n' + proj.instructions;
             if (proj.files && proj.files.length) s += '\n\nFiles in this project: ' + proj.files.map(f => f.name).join(', ') + '.';
@@ -1014,6 +1111,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const PROJECTS_CLOSED_KEY = 'm-ui-projects-closed';
+    const FOLDER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+    const GROUP_CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+    function closedProjects() {
+        try { return new Set(JSON.parse(localStorage.getItem(PROJECTS_CLOSED_KEY)) || []); } catch { return new Set(); }
+    }
+
     function renderSidebarProjects() {
         const list = loadProjects();
         const wrap = get('sidebar-project-list');
@@ -1025,13 +1130,66 @@ document.addEventListener('DOMContentLoaded', () => {
             wrap.appendChild(empty);
             return;
         }
+        const chats = loadChats();
+        const closed = closedProjects();
         list.forEach(p => {
-            const item = d.createElement('button');
-            item.type = 'button';
-            item.className = 'chat-item' + (p.id === currentProjectId ? ' active' : '');
-            item.textContent = p.name;
-            item.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); showView('projects'); });
-            wrap.appendChild(item);
+            const group = d.createElement('div');
+            group.className = 'project-group';
+            group.dataset.id = p.id;
+            const row = d.createElement('div');
+            row.className = 'project-group-row' + (p.id === currentProjectId ? ' active' : '');
+            row.addEventListener('contextmenu', e => {
+                if (e.target.tagName === 'INPUT') return;
+                e.preventDefault();
+                openProjectMenu(e.clientX, e.clientY, p.id);
+            });
+            const nameBtn = d.createElement('button');
+            nameBtn.type = 'button';
+            nameBtn.className = 'project-group-name';
+            nameBtn.innerHTML = FOLDER_SVG;
+            const label = d.createElement('span');
+            label.textContent = p.name;
+            nameBtn.appendChild(label);
+            nameBtn.addEventListener('click', () => { currentProjectId = p.id; renderProjects(); showView('projects'); });
+            const chev = d.createElement('button');
+            chev.type = 'button';
+            chev.className = 'icon-btn side-chevron-btn';
+            chev.innerHTML = GROUP_CHEV_SVG;
+            const isOpen = !closed.has(p.id);
+            chev.title = isOpen ? 'Collapse chats' : 'Expand chats';
+            chev.setAttribute('aria-expanded', String(isOpen));
+            if (!isOpen) chev.classList.add('collapsed');
+            const chatsBox = d.createElement('div');
+            chatsBox.className = 'project-group-chats';
+            chatsBox.hidden = !isOpen;
+            chev.addEventListener('click', () => {
+                const nowOpen = chatsBox.hidden;
+                chatsBox.hidden = !nowOpen;
+                chev.classList.toggle('collapsed', !nowOpen);
+                chev.setAttribute('aria-expanded', String(nowOpen));
+                chev.title = nowOpen ? 'Collapse chats' : 'Expand chats';
+                const set = closedProjects();
+                if (nowOpen) set.delete(p.id); else set.add(p.id);
+                localStorage.setItem(PROJECTS_CLOSED_KEY, JSON.stringify([...set]));
+            });
+            chats.filter(c => c.projectId === p.id).forEach(c => {
+                const pill = d.createElement('span');
+                pill.className = 'chat-item' + (c.id === currentId ? ' active' : '');
+                pill.textContent = c.title;
+                pill.dataset.id = c.id;
+                pill.addEventListener('click', () => openChat(c.id));
+                pill.addEventListener('contextmenu', e => {
+                    if (e.target.tagName === 'INPUT') return;
+                    e.preventDefault();
+                    openChatMenu(e.clientX, e.clientY, c.id);
+                });
+                chatsBox.appendChild(pill);
+            });
+            row.appendChild(nameBtn);
+            row.appendChild(chev);
+            group.appendChild(row);
+            group.appendChild(chatsBox);
+            wrap.appendChild(group);
         });
     }
 
@@ -1043,13 +1201,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const sel = list.find(p => p.id === currentProjectId) || null;
         get('project-create').hidden = !!sel;
         get('project-editor').hidden = !sel;
+        get('project-input-area').hidden = !sel;
         get('project-chat-input').placeholder = sel ? "Start chatting in '" + sel.name + "'..." : 'Start chatting...';
         get('project-instructions-hint').hidden = !!(sel && sel.instructions);
         if (!sel) return;
         get('project-name').value = sel.name;
         get('project-instructions').value = sel.instructions || '';
         renderProjectFiles(sel);
-        get('project-active-btn').textContent = sel.active ? 'Stop using' : 'Use in chat';
     }
 
     get('projects-nav-btn').addEventListener('click', () => { renderProjects(); showView('projects'); });
@@ -1067,9 +1225,10 @@ document.addEventListener('DOMContentLoaded', () => {
     get('project-create-btn').addEventListener('click', createProjectFromInput);
     get('project-create-name').addEventListener('keydown', e => { if (e.key === 'Enter') createProjectFromInput(); });
 
-    get('new-project-btn').addEventListener('click', () => {
+    get('sidebar-new-project').addEventListener('click', () => {
         currentProjectId = null;
         renderProjects();
+        showView('projects');
     });
 
     get('project-name').addEventListener('input', () => {
@@ -1079,8 +1238,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!p) return;
         p.name = get('project-name').value.trim() || 'Untitled project';
         saveProjects(list);
-        const item = get('sidebar-project-list').querySelector('.chat-item.active');
-        if (item) item.textContent = p.name;
+        renderSidebarProjects();
     });
 
     get('project-instructions').addEventListener('input', () => {
@@ -1092,27 +1250,16 @@ document.addEventListener('DOMContentLoaded', () => {
         saveProjects(list);
     });
 
-    get('project-active-btn').addEventListener('click', () => {
-        const list = loadProjects();
-        const p = list.find(p => p.id === currentProjectId);
-        if (!p) return;
-        const on = !p.active;
-        list.forEach(q => { q.active = false; });
-        p.active = on;
-        saveProjects(list);
-        renderProjects();
-    });
 
     function startProjectChat() {
         const txt = get('project-chat-input').value.trim();
-        if (!txt) return;
+        if (!txt || currentProjectId === null) return;
         get('project-chat-input').value = '';
-        const list = loadProjects();
-        const p = list.find(p => p.id === currentProjectId);
-        if (p && !p.active) {
-            list.forEach(q => { q.active = q.id === p.id; });
-            saveProjects(list);
-        }
+        currentId = null;
+        currentChatProjectId = currentProjectId;
+        currentMsgs = [];
+        messagesArea.querySelectorAll('.message').forEach(m => m.remove());
+        showGreeting();
         showView('chat');
         chatInput.value = txt;
         chatInput.focus();
@@ -1130,13 +1277,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     get('project-files-add').addEventListener('click', e => { e.stopPropagation(); get('project-file-input').click(); });
 
-    get('project-delete-btn').addEventListener('click', async () => {
-        if (currentProjectId === null) return;
-        if (!(await askConfirm('Delete this project and its files?'))) return;
-        saveProjects(loadProjects().filter(p => p.id !== currentProjectId));
-        currentProjectId = null;
-        renderProjects();
-    });
+
+    get('project-composer-add').addEventListener('click', e => { e.stopPropagation(); get('project-file-input').click(); });
 
     const projectFileInput = get('project-file-input');
     get('project-drop').addEventListener('click', () => projectFileInput.click());
@@ -1170,7 +1312,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. API LOGIC
     function copyText(text, btn) {
-        const done = () => { btn.title = 'Copied'; setTimeout(() => { btn.title = 'Copy'; }, 1200); };
+        const orig = btn.innerHTML;
+        const done = () => { btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'; btn.title = 'Copied'; setTimeout(() => { btn.innerHTML = orig; btn.title = 'Copy'; }, 1200); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(done, () => {});
         } else {
@@ -1218,15 +1361,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         busy = true;
+        genAbort = new AbortController();
+        setSendBusy(true);
         let fUrl = `${sUrl.trim().replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}/chat/completions`;
         let skelDiv = null;
-        const proj = activeProject();
+        const proj = chatProject();
         const sys = systemPrompt();
 
+        let reply = '', reasoning = '';
         try {
             const history = [{ role: 'system', content: sys }, { role: 'user', content: p }];
             let attachContents = false, rounds = 0;
-            let reply = '', reasoning = '', lastPaint = 0, paintedTo = 0;
+            let lastPaint = 0, paintedTo = 0;
             let box = null, traceEl = null, bodyEl = null, tailEl = null;
             const ensureSkeleton = () => {
                 ui.remove();
@@ -1282,7 +1428,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const res = await fetch(fUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sKey}` },
-                    body: JSON.stringify(bodyObj)
+                    body: JSON.stringify(bodyObj), signal: genAbort ? genAbort.signal : undefined
                 });
 
                 if (!res.ok) {
@@ -1388,11 +1534,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (e) {
             ui.remove();
+            if (e && e.name === 'AbortError') {
+                if (reply || reasoning) { if (skelDiv) skelDiv.remove(); finishReply(reply, reasoning || null); }
+                else appendMsg('ai', 'Generation stopped.');
+                return;
+            }
+
             if (skelDiv) skelDiv.remove();
             const c = appendMsg('ai', e.message);
             c.style.color = 'var(--error-color)';
         } finally {
             busy = false;
+            genAbort = null;
+            setSendBusy(false);
         }
     }
 
