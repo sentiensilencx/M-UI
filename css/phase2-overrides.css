@@ -387,11 +387,18 @@ body.sidebar-hidden #topbar-toggle-btn {
 
 /* Stop generating */
 
+.send-btn svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
 .stop-glyph {
-    width: 18px;
-    height: 18px;
-    border-radius: 8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
     background-color: currentColor;
+    display: block;
 }
 
 /* Sidebar — Projects heading row */
