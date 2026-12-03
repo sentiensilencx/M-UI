@@ -385,6 +385,15 @@ body.sidebar-hidden #topbar-toggle-btn {
     color: var(--text-primary);
 }
 
+/* Stop generating */
+
+.stop-glyph {
+    width: 18px;
+    height: 18px;
+    border-radius: 8px;
+    background-color: currentColor;
+}
+
 /* Sidebar — Projects heading row */
 
 .side-heading-row {

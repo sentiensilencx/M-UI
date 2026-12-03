@@ -280,12 +280,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. INPUT & FILE HANDLING
     function updateSendState() {
-        get('send-btn').disabled = !chatInput.value.trim() && !fileUpload.files.length;
+        get('send-btn').disabled = !busy && !chatInput.value.trim() && !fileUpload.files.length;
     }
     chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; updateSendState(); });
     updateSendState();
     chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleMsg(); } });
-    get('send-btn').addEventListener('click', () => handleMsg());
+    get('send-btn').addEventListener('click', () => { if (busy) { if (genAbort) genAbort.abort(); return; } handleMsg(); });
+
 
     attachBtn.addEventListener('click', () => fileUpload.click());
     fileUpload.addEventListener('change', function() {
@@ -522,6 +523,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let busy = false;
+    let genAbort = null;
+    function setSendBusy(on) {
+        const btn = get('send-btn');
+        if (on) {
+            btn.innerHTML = '<span class="stop-glyph"></span>';
+            btn.title = 'Stop generating';
+            btn.disabled = false;
+        } else {
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+            btn.title = 'Send message';
+            btn.disabled = !chatInput.value.trim() && !fileUpload.files.length;
+        }
+
+    }
+
     let thinkWord = 'Thinking';
     const THINK_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
     let confirmResolve = null;
@@ -1345,15 +1361,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         busy = true;
+        genAbort = new AbortController();
+        setSendBusy(true);
         let fUrl = `${sUrl.trim().replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}/chat/completions`;
         let skelDiv = null;
         const proj = chatProject();
         const sys = systemPrompt();
 
+        let reply = '', reasoning = '';
         try {
             const history = [{ role: 'system', content: sys }, { role: 'user', content: p }];
             let attachContents = false, rounds = 0;
-            let reply = '', reasoning = '', lastPaint = 0, paintedTo = 0;
+            let lastPaint = 0, paintedTo = 0;
             let box = null, traceEl = null, bodyEl = null, tailEl = null;
             const ensureSkeleton = () => {
                 ui.remove();
@@ -1409,7 +1428,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const res = await fetch(fUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sKey}` },
-                    body: JSON.stringify(bodyObj)
+                    body: JSON.stringify(bodyObj), signal: genAbort ? genAbort.signal : undefined
                 });
 
                 if (!res.ok) {
@@ -1515,11 +1534,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (e) {
             ui.remove();
+            if (e && e.name === 'AbortError') {
+                if (reply || reasoning) { if (skelDiv) skelDiv.remove(); finishReply(reply, reasoning || null); }
+                else appendMsg('ai', 'Generation stopped.');
+                return;
+            }
+
             if (skelDiv) skelDiv.remove();
             const c = appendMsg('ai', e.message);
             c.style.color = 'var(--error-color)';
         } finally {
             busy = false;
+            genAbort = null;
+            setSendBusy(false);
         }
     }
 
