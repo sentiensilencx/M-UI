@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sysInput = get('sys-prompt');
     const braveInput = get('brave-key');
 
-    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', sBrave = '', aiFont = 'ovo', uiFont = 'finlandica', thinkFont = 'finlandica';
+    let sUrl = '', sKey = '', sModel = '', sName = '', sInstruct = '', sSys = '', sBrave = '', aiFont = 'ovo', uiFont = 'finlandica-text', thinkFont = 'finlandica-text';
     try {
         const st = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
         sUrl = st.url || ''; sKey = st.key || ''; sModel = st.model || ''; sName = st.name || '';
@@ -46,11 +46,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const thinkFontRadio = d.querySelector(`input[name="think-font"][value="${thinkFont}"]`);
     if (thinkFontRadio) thinkFontRadio.checked = true;
     function applyFonts() {
-        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", sentient: "'Sentient', serif" };
-        const uiMap = { finlandica: "'Finlandica', sans-serif", geist: "'Geist', sans-serif" };
+        const aiMap = { fenix: "'Fenix', serif", ovo: "'Ovo', serif", 'finlandica-text': "'Finlandica Text', sans-serif", sentient: "'Sentient', serif" };
+        const uiMap = { 'finlandica-text': "'Finlandica Text', sans-serif", geist: "'Geist', sans-serif" };
         d.documentElement.style.setProperty('--font-ai', aiMap[aiFont] || aiMap.ovo);
-        d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap.finlandica);
-        d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap.finlandica);
+        d.documentElement.style.setProperty('--font-ui', uiMap[uiFont] || uiMap['finlandica-text']);
+        d.documentElement.style.setProperty('--font-think', uiMap[thinkFont] || uiMap['finlandica-text']);
     }
     applyFonts();
     updateGreeting();
@@ -215,9 +215,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const chosenFont = d.querySelector('input[name="ai-font"]:checked');
             aiFont = chosenFont ? chosenFont.value : 'ovo';
             const uiChoice = d.querySelector('input[name="ui-font"]:checked');
-            uiFont = uiChoice ? uiChoice.value : 'finlandica';
+            uiFont = uiChoice ? uiChoice.value : 'finlandica-text';
             const thinkChoice = d.querySelector('input[name="think-font"]:checked');
-            thinkFont = thinkChoice ? thinkChoice.value : 'finlandica';
+            thinkFont = thinkChoice ? thinkChoice.value : 'finlandica-text';
             applyFonts();
             localStorage.setItem(SETTINGS_KEY, JSON.stringify({ url: sUrl, key: sKey, model: sModel, name: sName, instructions: sInstruct, sys: sSys, brave: sBrave, aiFont: aiFont, uiFont: uiFont, thinkFont: thinkFont }));
             updateGreeting();
@@ -247,12 +247,12 @@ document.addEventListener('DOMContentLoaded', () => {
     get('restart-btn').addEventListener('click', () => {
         sUrl = sKey = sModel = sName = sInstruct = sSys = sBrave = ''; // Zero-Knowledge Flush
         apiKey.value = nameInput.value = instructInput.value = sysInput.value = '';
-        aiFont = 'ovo'; uiFont = 'finlandica'; thinkFont = 'finlandica';
+        aiFont = 'ovo'; uiFont = 'finlandica-text'; thinkFont = 'finlandica-text';
         const defaultFontRadio = d.querySelector('input[name="ai-font"][value="ovo"]');
         if (defaultFontRadio) defaultFontRadio.checked = true;
-        const defaultUiRadio = d.querySelector('input[name="ui-font"][value="finlandica"]');
+        const defaultUiRadio = d.querySelector('input[name="ui-font"][value="finlandica-text"]');
         if (defaultUiRadio) defaultUiRadio.checked = true;
-        const defaultThinkRadio = d.querySelector('input[name="think-font"][value="finlandica"]');
+        const defaultThinkRadio = d.querySelector('input[name="think-font"][value="finlandica-text"]');
         if (defaultThinkRadio) defaultThinkRadio.checked = true;
         applyFonts();
         currentId = null;
@@ -1296,7 +1296,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. API LOGIC
     function copyText(text, btn) {
-        const done = () => { btn.title = 'Copied'; setTimeout(() => { btn.title = 'Copy'; }, 1200); };
+        const orig = btn.innerHTML;
+        const done = () => { btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'; btn.title = 'Copied'; setTimeout(() => { btn.innerHTML = orig; btn.title = 'Copy'; }, 1200); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(done, () => {});
         } else {

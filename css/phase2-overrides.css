@@ -359,7 +359,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 .artifact-panel-topbar {
     height: auto;
     min-height: 0;
-    padding: 5px 16px;
+    padding: 14px 16px;
 }
 
 .view-topbar .icon-btn,
@@ -368,6 +368,21 @@ body.sidebar-hidden #topbar-toggle-btn {
     height: 28px;
     flex-shrink: 0;
     align-self: center;
+}
+
+/* Message actions — tight under AI messages, brighten on hover */
+
+.message-content > :last-child {
+    margin-bottom: 0;
+}
+
+.ai-message .msg-actions {
+    margin-top: 2px;
+}
+
+.msg-actions button:hover {
+    background-color: transparent;
+    color: var(--text-primary);
 }
 
 /* Sidebar — Projects heading row */

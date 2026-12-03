@@ -20,7 +20,7 @@
 }
 
 body {
-    font-family: var(--font-ui, 'Finlandica', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+    font-family: var(--font-ui, 'Finlandica Text', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
     display: flex;
     height: 100vh;
     background-color: var(--bg-main);
@@ -639,7 +639,7 @@ body.sidebar-hidden #topbar-toggle-btn {
 
 .thinking-block {
     margin-bottom: 12px;
-    font-family: var(--font-think, 'Finlandica', sans-serif);
+    font-family: var(--font-think, 'Finlandica Text', sans-serif);
     font-size: 18px;
     animation: block-fade 0.25s ease;
 }
